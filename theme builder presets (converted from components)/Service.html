@@ -1,0 +1,121 @@
+<!-- SERVICES SECTION: VERSION 3 (THEME BUILDER READY) -->
+<!-- Note: For Category Filtering, Carousel & Firebase data, strictly use <!-- WIDGET: Service --> instead -->
+<section id="services" class="py-24 bg-[#F4F4F4] px-0 md:px-6 overflow-hidden relative font-sans">
+  
+  <style>
+    .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #9C8465; border-radius: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #1A1917; }
+  </style>
+
+  <div class="max-w-7xl mx-auto">
+    
+    <!-- Editorial Header -->
+    <div class="flex flex-col items-center text-center mb-16 px-6">
+      <div class="inline-flex items-center justify-center p-2.5 border-[3px] border-[#1A1917] mb-4 bg-[#E2E4E5] shadow-[6px_6px_0px_0px_rgba(156,132,101,0.4)]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#1A1917]"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+      </div>
+      <div class="flex items-center gap-3 mb-6">
+        <span class="w-10 h-[2px] bg-[#9C8465]"></span>
+        <span class="uppercase tracking-[0.3em] text-[10px] font-bold text-[#9C8465]">
+          Our Offerings
+        </span>
+        <span class="w-10 h-[2px] bg-[#9C8465]"></span>
+      </div>
+      <h2 class="text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-tighter text-[#1A1917] leading-tight">
+        Choose Your <br class="hidden md:block" />
+        <span class="font-serif italic font-light capitalize text-[#9C8465] tracking-normal">
+          Style
+        </span>
+      </h2>
+    </div>
+
+    <!-- Static Grid Section (Replaces Carousel for HTML mode) -->
+    <div class="flex flex-wrap justify-center gap-6 lg:gap-8 px-6 pb-16 max-w-7xl mx-auto">
+      
+      <!-- Static Service Card 1 -->
+      <div class="w-full sm:w-[350px] lg:w-[380px] flex-shrink-0 bg-white shadow-lg hover:shadow-2xl overflow-hidden group/card transition-all duration-500 hover:-translate-y-2 flex flex-col rounded-xl">
+        <!-- Service Image -->
+        <div class="relative h-[280px] w-full overflow-hidden shrink-0">
+          <img 
+              src="https://images.unsplash.com/photo-1595152772835-219674b2a8a6?q=80&w=400" 
+              alt="Classic Haircut" 
+              class="w-full h-full object-cover transition-all duration-700 [@media(hover:hover)]:grayscale [@media(hover:hover)]:opacity-90 group-hover/card:scale-105 group-hover/card:grayscale-0 group-hover/card:opacity-100"
+              loading="lazy"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#1A1917]/80 to-transparent opacity-60"></div>
+          
+          <!-- Price Badge -->
+          <div class="absolute top-4 right-4 bg-[#9C8465] text-[#1A1917] font-black text-xl px-4 py-2 border-[2px] border-[#1A1917] shadow-[4px_4px_0px_0px_#1A1917] z-20 transform rotate-6 transition-transform group-hover/card:rotate-12 flex items-center">
+            $35
+          </div>
+        </div>
+        
+        <!-- Card Body -->
+        <div class="p-6 lg:p-8 relative z-10 flex flex-col flex-grow bg-white h-[280px]">
+          <h3 class="text-2xl font-black uppercase tracking-tighter text-[#9C8465] shrink-0">Classic Haircut</h3>
+          <div class="h-[2px] w-16 bg-[#9C8465] mt-3 mb-4 transition-all duration-300 group-hover/card:w-24 shrink-0"></div>
+          
+          <div class="flex flex-col flex-grow overflow-hidden mb-5">
+              <div class="text-sm text-[#1A1917]/70 font-medium leading-relaxed w-full h-full">
+                  <span class="block">
+                    A traditional haircut tailored to your personal style, finished with a precise neck shave and styling.
+                  </span>
+              </div>
+          </div>
+          
+          <div class="mt-auto shrink-0 pt-4 border-t border-gray-100 flex items-center justify-between">
+              <a href="#booking" class="w-fit flex items-center justify-center gap-3 active:scale-95 px-5 py-3 font-black uppercase tracking-widest text-[9px] md:text-[10px] transition-all duration-300 rounded-lg bg-[#1A1917] text-[#F4F4F4] hover:bg-[#9C8465] hover:text-[#1A1917] group/btn">
+                Book Service
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform duration-300 group-hover/btn:translate-x-2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </a>
+              <div class="flex items-center gap-1.5 text-gray-400" title="Service Duration">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#9C8465]"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-[#1A1917]/60">30 Min</span>
+              </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Static Service Card 2 -->
+      <div class="w-full sm:w-[350px] lg:w-[380px] flex-shrink-0 bg-white shadow-lg hover:shadow-2xl overflow-hidden group/card transition-all duration-500 hover:-translate-y-2 flex flex-col rounded-xl">
+        <div class="relative h-[280px] w-full overflow-hidden shrink-0">
+          <img 
+              src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=400" 
+              alt="Hot Towel Shave" 
+              class="w-full h-full object-cover transition-all duration-700 [@media(hover:hover)]:grayscale [@media(hover:hover)]:opacity-90 group-hover/card:scale-105 group-hover/card:grayscale-0 group-hover/card:opacity-100"
+              loading="lazy"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#1A1917]/80 to-transparent opacity-60"></div>
+          <div class="absolute top-4 right-4 bg-[#9C8465] text-[#1A1917] font-black text-xl px-4 py-2 border-[2px] border-[#1A1917] shadow-[4px_4px_0px_0px_#1A1917] z-20 transform rotate-6 transition-transform group-hover/card:rotate-12 flex items-center">
+            $25
+          </div>
+        </div>
+        <div class="p-6 lg:p-8 relative z-10 flex flex-col flex-grow bg-white h-[280px]">
+          <h3 class="text-2xl font-black uppercase tracking-tighter text-[#9C8465] shrink-0">Hot Towel Shave</h3>
+          <div class="h-[2px] w-16 bg-[#9C8465] mt-3 mb-4 transition-all duration-300 group-hover/card:w-24 shrink-0"></div>
+          <div class="flex flex-col flex-grow overflow-hidden mb-5">
+              <div class="text-sm text-[#1A1917]/70 font-medium leading-relaxed w-full h-full">
+                  <span class="block">
+                    Experience a classic hot towel shave with a straight razor, essential oils, and a relaxing facial massage.
+                  </span>
+              </div>
+          </div>
+          <div class="mt-auto shrink-0 pt-4 border-t border-gray-100 flex items-center justify-between">
+              <a href="#booking" class="w-fit flex items-center justify-center gap-3 active:scale-95 px-5 py-3 font-black uppercase tracking-widest text-[9px] md:text-[10px] transition-all duration-300 rounded-lg bg-[#1A1917] text-[#F4F4F4] hover:bg-[#9C8465] hover:text-[#1A1917] group/btn">
+                Book Service
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform duration-300 group-hover/btn:translate-x-2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </a>
+              <div class="flex items-center gap-1.5 text-gray-400" title="Service Duration">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#9C8465]"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-[#1A1917]/60">20 Min</span>
+              </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>

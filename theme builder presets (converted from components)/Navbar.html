@@ -1,0 +1,39 @@
+<!-- NAVBAR SECTION: STATIC PREVIEW (Recommended to use WIDGET instead) -->
+<nav class="fixed top-0 w-full z-[999] transition-all duration-300 bg-white/95 backdrop-blur-xl border-b border-black/10 py-3 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 md:px-6 xl:px-12 flex items-center justify-between relative">
+
+    <!-- Logo Section (Static Integration) -->
+    <a href="#" class="flex items-center gap-2 z-50 cursor-pointer group outline-none w-max">
+      <div class="p-2 rounded-lg shadow-md transition-all duration-300 group-hover:rotate-12 bg-[#1A1917] text-white">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transform -rotate-45"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/><path d="M8.12 15.88 12 12"/><path d="M14.8 9.2 20 4"/></svg>
+      </div>
+      <div class="text-2xl md:text-3xl font-black uppercase tracking-tighter transition-colors duration-300 text-[#1A1917] drop-shadow-md">
+        {{shopData.shopInfo.name}}
+      </div>
+    </a>
+
+    <!-- Desktop Menu -->
+    <div class="hidden lg:flex flex-1 justify-center items-center px-4">
+      <ul class="flex items-center gap-4 xl:gap-8 font-bold text-[11px] xl:text-xs uppercase tracking-wider xl:tracking-[0.15em]">
+        <li><a href="#" class="relative py-2 transition-colors group whitespace-nowrap text-[#1A1917]/80 hover:text-[#1A1917]">Home<span class="absolute left-0 bottom-0 w-0 h-[2px] transition-all duration-300 group-hover:w-full bg-[#1A1917]"></span></a></li>
+        <li><a href="#about" class="relative py-2 transition-colors group whitespace-nowrap text-[#1A1917]/80 hover:text-[#1A1917]">About<span class="absolute left-0 bottom-0 w-0 h-[2px] transition-all duration-300 group-hover:w-full bg-[#1A1917]"></span></a></li>
+        <li><a href="#services" class="relative py-2 transition-colors group whitespace-nowrap text-[#1A1917]/80 hover:text-[#1A1917]">Services<span class="absolute left-0 bottom-0 w-0 h-[2px] transition-all duration-300 group-hover:w-full bg-[#1A1917]"></span></a></li>
+        <li><a href="#gallery" class="relative py-2 transition-colors group whitespace-nowrap text-[#1A1917]/80 hover:text-[#1A1917]">Gallery<span class="absolute left-0 bottom-0 w-0 h-[2px] transition-all duration-300 group-hover:w-full bg-[#1A1917]"></span></a></li>
+        <li><a href="#pricing" class="relative py-2 transition-colors group whitespace-nowrap text-[#1A1917]/80 hover:text-[#1A1917]">Pricing<span class="absolute left-0 bottom-0 w-0 h-[2px] transition-all duration-300 group-hover:w-full bg-[#1A1917]"></span></a></li>
+        <li><a href="#contact" class="relative py-2 transition-colors group whitespace-nowrap text-[#1A1917]/80 hover:text-[#1A1917]">Contact<span class="absolute left-0 bottom-0 w-0 h-[2px] transition-all duration-300 group-hover:w-full bg-[#1A1917]"></span></a></li>
+      </ul>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex items-center gap-4 z-50">
+      <a href="#contact" class="hidden md:flex items-center justify-center rounded-none uppercase font-bold tracking-widest px-6 py-2.5 xl:px-8 xl:py-3 transition-all duration-300 border-2 shadow-md text-xs bg-[#1A1917] text-white border-[#1A1917] hover:bg-transparent hover:text-[#1A1917]">
+        Book Now
+      </a>
+      
+      <!-- Mobile Menu Button (Static) -->
+      <button class="flex lg:hidden items-center justify-center w-10 h-10 p-2 rounded-md transition-colors active:scale-95 cursor-pointer text-[#1A1917] hover:bg-black/5">
+        <svg class="w-7 h-7" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+      </button>
+    </div>
+  </div>
+</nav>

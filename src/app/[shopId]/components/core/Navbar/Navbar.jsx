@@ -1,0 +1,171 @@
+"use client";
+import React, { useState, useEffect } from 'react';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/firebase'; // Ensure this path is correct
+import { GlobalLogoRegistry } from '@/lib/componentRegistry';
+
+export default function Navbar({ shopId }) {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [shopName, setShopName] = useState("Barber Shop");
+  
+  // ডায়নামিক লোগোর জন্য স্টেট
+  const [logoComponent, setLogoComponent] = useState('Logo');
+  const [logoImage, setLogoImage] = useState('');
+
+  // Handle scroll detection
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Fetch dynamic shop data from Firebase
+  useEffect(() => {
+    if (!shopId) return;
+
+    const shopRef = doc(db, 'shops', shopId);
+    const unsubscribe = onSnapshot(shopRef, (docSnap) => {
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        if (data.shopInfo && data.shopInfo.name) {
+          setShopName(data.shopInfo.name);
+        }
+        // থিম থেকে লোগো কম্পোনেন্টের নাম নেওয়া
+        if (data.theme && data.theme.logoComponent) {
+          setLogoComponent(data.theme.logoComponent);
+          setLogoImage(data.theme.logoImage || '');
+        } else {
+          setLogoComponent('Logo'); // Default fallback
+        }
+      }
+    });
+
+    return () => unsubscribe();
+  }, [shopId]);
+
+  const navLinks = [
+    { name: "Home", href: "#" },
+    { name: "About", href: "#about" },
+    { name: "Services", href: "#services" },
+    { name: "Team", href: "#team" },
+    { name: "Gallery", href: "#gallery" },
+    { name: "Pricing", href: "#pricing" },
+    { name: 'Reviews', href: '#reviews' },
+    { name: "Contact", href: "#contact" },
+  ];
+
+  // ডায়নামিক লোগো সিলেক্ট করা (যদি না থাকে তবে ডিফল্ট Logo)
+  const ActiveLogo = GlobalLogoRegistry[logoComponent] || GlobalLogoRegistry['Logo'];
+
+  return (
+    <>
+      <nav
+        className={`fixed top-0 w-full z-[999] transition-all duration-300 ${isScrolled
+            ? "bg-white/95 backdrop-blur-xl border-b border-black/10 py-3 shadow-sm"
+            : "bg-transparent border-b border-transparent py-5"
+          }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 md:px-6 xl:px-12 flex items-center justify-between relative">
+
+          {/* ======================================================== */}
+          {/* DYNAMIC LOGO RENDERER: Props exactly same as before      */}
+          {/* ======================================================== */}
+          <ActiveLogo 
+            isScrolled={isScrolled} 
+            shopName={shopName} 
+            logoImage={logoComponent === 'LogoText' ? null : logoImage} 
+          />
+
+          {/* Desktop Navigation Menu */}
+          <div className="hidden lg:flex flex-1 justify-center items-center px-4">
+            <ul className="flex items-center gap-4 xl:gap-8 font-bold text-[11px] xl:text-xs uppercase tracking-wider xl:tracking-[0.15em]">
+              {navLinks.map((link) => (
+                <li key={link.name}>
+                  <a
+                    href={link.href}
+                    className={`relative py-2 transition-colors group whitespace-nowrap ${isScrolled ? 'text-[#1A1917]/80 hover:text-[#1A1917]' : 'text-white/80 hover:text-white drop-shadow-md'
+                      }`}
+                  >
+                    {link.name}
+                    <span className={`absolute left-0 bottom-0 w-0 h-[2px] transition-all duration-300 group-hover:w-full ${isScrolled ? 'bg-[#1A1917]' : 'bg-white'
+                      }`}></span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Action Buttons & Mobile Menu Toggle */}
+          <div className="flex items-center gap-4 z-50">
+            {/* Desktop Booking Button */}
+            <a
+              href="#booking"
+              className={`hidden md:flex items-center justify-center rounded-none uppercase font-bold tracking-widest px-6 py-2.5 xl:px-8 xl:py-3 transition-all duration-300 border-2 shadow-md text-xs ${isScrolled
+                  ? 'bg-[#1A1917] text-white border-[#1A1917] hover:bg-transparent hover:text-[#1A1917]'
+                  : 'bg-transparent text-white border-white hover:bg-white hover:text-black'
+                }`}
+            >
+              Book Now
+            </a>
+
+            {/* Mobile Menu Toggle Button */}
+            <button
+              className={`flex lg:hidden items-center justify-center w-10 h-10 p-2 rounded-md transition-colors active:scale-95 cursor-pointer ${isScrolled ? 'text-[#1A1917] hover:bg-black/5' : 'text-white hover:bg-white/10 drop-shadow-md'
+                }`}
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label="Toggle Menu"
+              aria-expanded={isMobileMenuOpen}
+            >
+              <span className="sr-only">Open main menu</span>
+              {isMobileMenuOpen ? (
+                // Close Icon
+                <svg className="w-7 h-7" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              ) : (
+                // Hamburger Icon
+                <svg className="w-7 h-7" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Dropdown Menu */}
+        <div
+          className={`lg:hidden absolute top-[100%] right-4 sm:right-6 mt-2 w-[calc(100vw-2rem)] sm:w-80 bg-white shadow-[0_20px_40px_rgba(0,0,0,0.15)] rounded-2xl border border-black/5 p-6 flex flex-col transform transition-all duration-300 origin-top-right z-[1000] ${isMobileMenuOpen
+              ? 'scale-100 opacity-100 visible pointer-events-auto translate-y-0'
+              : 'scale-95 opacity-0 invisible pointer-events-none -translate-y-2'
+            }`}
+        >
+          <ul className="flex flex-col gap-5 font-bold text-[13px] uppercase tracking-widest text-[#1A1917]">
+            {navLinks.map((link) => (
+              <li key={link.name}>
+                <a
+                  href={link.href}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="hover:text-[#9C8465] transition-colors block py-2"
+                >
+                  {link.name}
+                </a>
+              </li>
+            ))}
+            <li className="pt-5 mt-2 border-t border-black/5">
+              <a
+                href="#booking"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="w-full flex items-center justify-center bg-[#1A1917] text-white border-none hover:bg-[#9C8465] active:scale-95 rounded-xl uppercase font-bold tracking-widest shadow-lg transition-all py-3.5 text-xs"
+              >
+                Book Now
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </>
+  );
+}

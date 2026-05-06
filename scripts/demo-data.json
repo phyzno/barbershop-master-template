@@ -1,0 +1,31 @@
+{
+  "demo-shop-1": {
+    "shopInfo": {
+      "name": "The Gentlemen's Club",
+      "currency": "$",
+      "establishedYear": 2010
+    },
+    "contact": {
+      "phone": "+1 234 567 8900",
+      "email": "hello@demoshop1.com",
+      "address": "123 Main St, New York, NY"
+    },
+    "theme": {
+      "logoComponent": "Logo"
+    },
+    "frontendTheme": {
+      "sections": [
+        { "id": "sec_navbar", "name": "Navbar", "isActive": true, "order": 1, "code": "<!-- WIDGET: Navbar -->" },
+        { "id": "sec_hero", "name": "Hero Section", "isActive": true, "order": 2, "code": "<!-- WIDGET: Hero -->" },
+        { "id": "sec_about", "name": "About Us", "isActive": true, "order": 3, "code": "<!-- WIDGET: About -->" },
+        { "id": "sec_services", "name": "Services", "isActive": true, "order": 4, "code": "<!-- WIDGET: Service -->" },
+        { "id": "sec_team", "name": "Our Team", "isActive": true, "order": 5, "code": "<!-- WIDGET: Team -->" },
+        { "id": "sec_gallery", "name": "Gallery", "isActive": true, "order": 6, "code": "<!-- WIDGET: Gallery -->" },
+        { "id": "sec_pricing", "name": "Pricing", "isActive": true, "order": 7, "code": "<!-- WIDGET: Pricing -->" },
+        { "id": "sec_review", "name": "Reviews", "isActive": true, "order": 8, "code": "<!-- WIDGET: Review -->" },
+        { "id": "sec_contact", "name": "Contact", "isActive": true, "order": 9, "code": "<!-- WIDGET: Contact -->" },
+        { "id": "sec_footer", "name": "Footer", "isActive": true, "order": 10, "code": "<!-- WIDGET: Footer -->" }
+      ]
+    }
+  }
+}

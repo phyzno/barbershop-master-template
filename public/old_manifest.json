@@ -1,0 +1,24 @@
+{
+    "name": "Barbershop Admin",
+    "short_name": "Admin Portal",
+    "description": "Admin Portal for Barbershop System",
+    "start_url": "/admin/dashboard",
+    "display": "standalone",
+    "background_color": "#1A1917",
+    "theme_color": "#9C8465",
+    "orientation": "portrait",
+    "icons": [
+      {
+        "src": "/icons/icon-192x192.png",
+        "sizes": "192x192",
+        "type": "image/png",
+        "purpose": "any maskable"
+      },
+      {
+        "src": "/icons/icon-192x192.png",
+        "sizes": "512x512",
+        "type": "image/png",
+        "purpose": "any maskable"
+      }
+    ]
+}

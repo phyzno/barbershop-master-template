@@ -1,0 +1,150 @@
+<!-- FOOTER SECTION: VERSION 3 (THEME BUILDER READY) -->
+<footer class="bg-[#1A1917] text-white pt-16 lg:pt-24 pb-12 overflow-hidden border-t-[16px] md:border-t-[24px] border-[#9C8465]/20 relative">
+  <div class="max-w-7xl mx-auto px-6 md:px-12">
+
+    <!-- Top Section -->
+    <div class="flex flex-col lg:flex-row gap-12 lg:gap-16 items-start justify-between mb-16 lg:mb-24">
+      <div class="max-w-xl w-full">
+        <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tighter leading-none mb-8">
+          Join The <span class="font-serif italic font-light text-[#9C8465] capitalize">Gentlemen's Club.</span>
+        </h2>
+
+        <form class="relative group max-w-md">
+          <div class="flex items-stretch border-[3px] md:border-[4px] border-white/20 focus-within:border-[#9C8465] transition-colors p-1 relative z-20 w-full">
+            <input
+              type="email"
+              placeholder="Your Email Address"
+              class="bg-transparent text-white border-none outline-none w-full min-w-0 px-3 md:px-4 py-2.5 md:py-3 text-xs md:text-sm font-bold tracking-widest placeholder:text-white/50 placeholder:uppercase"
+            />
+            <button type="button" class="bg-white text-black px-4 md:px-6 py-2.5 md:py-3 hover:bg-[#9C8465] hover:text-white active:scale-95 transition-all duration-300 flex items-center justify-center shrink-0 min-w-[50px] md:min-w-[64px]">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="flex flex-col items-end text-right w-full lg:w-auto mt-4 lg:mt-0">
+        <!-- Dynamic Text Logo Placeholder (Replaced React <Logo /> component) -->
+        <div class="mb-4 flex flex-col items-end">
+            <h1 class="text-2xl md:text-3xl lg:text-4xl font-black uppercase tracking-tighter text-white">
+                {{shopData.shopInfo.name}}
+            </h1>
+            <div class="h-1 w-12 bg-[#9C8465] mt-2"></div>
+        </div>
+        <p class="text-white/40 text-xs font-bold uppercase tracking-[0.3em] max-w-[200px] leading-relaxed">
+          Elevating standards since {{shopData.shopInfo.establishedYear}}.
+        </p>
+      </div>
+    </div>
+
+    <!-- Middle Section -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-y-12 lg:gap-y-16 gap-x-8 lg:gap-x-20 mb-16 lg:mb-24 border-t border-white/5 pt-12 lg:pt-16">
+
+      <div class="flex flex-col">
+        <h4 class="font-black uppercase tracking-widest text-xs text-[#9C8465] mb-8">Navigation</h4>
+        <ul class="space-y-4">
+          <li>
+            <a href="#services" class="group relative text-sm font-bold uppercase tracking-widest text-white/50 hover:text-white active:text-[#9C8465] hover:translate-x-2 transition-all duration-300 inline-block pb-1 origin-left">
+              Services
+              <span class="absolute left-0 bottom-0 w-0 h-[1.5px] bg-[#9C8465] -rotate-6 transform origin-center transition-all duration-300 group-hover:w-full group-active:w-full group-active:rotate-0"></span>
+            </a>
+          </li>
+          <li>
+            <a href="#gallery" class="group relative text-sm font-bold uppercase tracking-widest text-white/50 hover:text-white active:text-[#9C8465] hover:translate-x-2 transition-all duration-300 inline-block pb-1 origin-left">
+              Gallery
+              <span class="absolute left-0 bottom-0 w-0 h-[1.5px] bg-[#9C8465] -rotate-6 transform origin-center transition-all duration-300 group-hover:w-full group-active:w-full group-active:rotate-0"></span>
+            </a>
+          </li>
+          <li>
+            <a href="#pricing" class="group relative text-sm font-bold uppercase tracking-widest text-white/50 hover:text-white active:text-[#9C8465] hover:translate-x-2 transition-all duration-300 inline-block pb-1 origin-left">
+              Pricing
+              <span class="absolute left-0 bottom-0 w-0 h-[1.5px] bg-[#9C8465] -rotate-6 transform origin-center transition-all duration-300 group-hover:w-full group-active:w-full group-active:rotate-0"></span>
+            </a>
+          </li>
+          <li>
+            <a href="#contact" class="group relative text-sm font-bold uppercase tracking-widest text-white/50 hover:text-white active:text-[#9C8465] hover:translate-x-2 transition-all duration-300 inline-block pb-1 origin-left">
+              Book Now
+              <span class="absolute left-0 bottom-0 w-0 h-[1.5px] bg-[#9C8465] -rotate-6 transform origin-center transition-all duration-300 group-hover:w-full group-active:w-full group-active:rotate-0"></span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="flex flex-col">
+        <h4 class="font-black uppercase tracking-widest text-xs text-[#9C8465] mb-8">Availability</h4>
+        <ul class="space-y-4 text-xs font-bold uppercase tracking-widest text-white/50">
+          <!-- LOOP_START:operatingHours -->
+          <li class="flex justify-between border-b border-white/5 pb-2 cursor-default hover:text-white transition-colors">
+            <span>{{item.day}}</span>
+            <span class="text-white">{{item.time}}</span>
+          </li>
+          <!-- LOOP_END:operatingHours -->
+        </ul>
+      </div>
+
+      <!-- Contact Details -->
+      <div class="flex flex-col">
+        <h4 class="font-black uppercase tracking-widest text-xs text-[#9C8465] mb-8">Contact</h4>
+        <div class="space-y-6">
+
+          <div class="flex gap-4 items-start group cursor-pointer active:scale-95 transition-transform origin-left">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#9C8465] shrink-0 group-hover:-translate-y-1 transition-transform duration-300 mt-1"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <p class="text-xs font-bold uppercase tracking-widest leading-relaxed text-white/70 group-hover:text-white transition-colors duration-300">
+              {{shopData.contact.address}}
+            </p>
+          </div>
+
+          <div class="flex gap-4 items-start">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#9C8465] shrink-0 mt-0.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <div class="flex flex-col gap-2">
+              <a href="tel:{{shopData.contact.phone}}" class="text-xs font-bold uppercase tracking-widest text-white/70 hover:text-white hover:translate-x-1 active:scale-95 transition-all origin-left inline-block">
+                {{shopData.contact.phone}}
+              </a>
+            </div>
+          </div>
+
+          <div class="flex gap-4 items-start">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#9C8465] shrink-0 mt-0.5"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <div class="flex flex-col gap-2">
+              <a href="mailto:{{shopData.contact.email}}" class="text-xs font-bold uppercase tracking-widest text-white/70 hover:text-white hover:translate-x-1 active:scale-95 transition-all origin-left inline-block break-all">
+                {{shopData.contact.email}}
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Socials -->
+      <div class="flex flex-col">
+        <h4 class="font-black uppercase tracking-widest text-xs text-[#9C8465] mb-8">Follow Us</h4>
+        <div class="flex flex-wrap gap-4">
+          <!-- LOOP_START:socials -->
+          <a href="{{item.url}}" target="_blank" rel="noopener noreferrer" class="w-12 h-12 flex items-center justify-center border border-white/10 hover:border-[#9C8465] hover:text-[#9C8465] active:border-[#9C8465] active:text-[#9C8465] active:scale-90 transition-all duration-300 rounded-sm group text-white">
+            <span class="group-hover:scale-110 group-active:scale-100 transition-transform duration-300 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </span>
+          </a>
+          <!-- LOOP_END:socials -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom Credits -->
+    <div class="relative border-t border-white/5 pt-12 flex flex-col md:flex-row items-center justify-between gap-6">
+      <p class="text-[10px] font-bold uppercase tracking-[0.4em] text-white/20 text-center md:text-left hover:text-white/40 transition-colors cursor-default">
+        © 2026 Crafted by Master Barbers. All Rights Reserved.
+      </p>
+      <div class="flex gap-8 text-[10px] font-bold uppercase tracking-widest text-white/20">
+        <a href="#" class="hover:text-[#9C8465] active:scale-95 active:text-white transition-all duration-300 inline-block">Privacy</a>
+        <a href="#" class="hover:text-[#9C8465] active:scale-95 active:text-white transition-all duration-300 inline-block">Terms</a>
+      </div>
+
+      <div class="absolute -bottom-10 left-1/2 -translate-x-1/2 text-[12vw] font-black text-white/[0.02] uppercase select-none pointer-events-none whitespace-nowrap">
+        ESTD {{shopData.shopInfo.establishedYear}} • ESTD {{shopData.shopInfo.establishedYear}}
+      </div>
+    </div>
+
+  </div>
+</footer>

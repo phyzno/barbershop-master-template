@@ -1,0 +1,132 @@
+C:\Projects\barbershop-project-template
+|__ .git/
+|__ .next/
+|__ node_modules/
+|__ public/
+|   |__ icons/
+|   |   |__ icon-192x192.png
+|   |   |__ icon-512x512.png
+|   |__ file.svg
+|   |__ globe.svg
+|   |__ next.svg
+|   |__ old_manifest.json
+|   |__ vercel.svg
+|   |__ window.svg
+|__ scripts/
+|   |__ demo-data.json
+|   |__ seed.js
+|__ src/
+|   |__ app/
+|   |   |__ [shopId]/
+|   |   |   |__ admin/
+|   |   |   |   |__ dashboard/
+|   |   |   |   |   |__ Components/
+|   |   |   |   |   |   |__ settings/
+|   |   |   |   |   |   |   |__ CommunicationSettings.jsx
+|   |   |   |   |   |   |   |__ LocationSettings.jsx
+|   |   |   |   |   |   |   |__ ScheduleSettings.jsx
+|   |   |   |   |   |   |   |__ SocialSettings.jsx
+|   |   |   |   |   |   |   |__ SystemSettings.jsx
+|   |   |   |   |   |   |__ GalleryTab.jsx
+|   |   |   |   |   |   |__ InboxTab.jsx
+|   |   |   |   |   |   |__ PricingTab.jsx
+|   |   |   |   |   |   |__ ProfileTab.jsx
+|   |   |   |   |   |   |__ ReviewTab.jsx
+|   |   |   |   |   |   |__ ServicesTab.jsx
+|   |   |   |   |   |   |__ SettingsTab.jsx
+|   |   |   |   |   |   |__ Sidebar.jsx
+|   |   |   |   |   |   |__ TeamTab.jsx
+|   |   |   |   |   |__ page.jsx
+|   |   |   |   |__ layout.js
+|   |   |   |   |__ page.jsx
+|   |   |   |__ components/
+|   |   |   |   |__ core
+|   |   |   |   |   |__ Footer
+|   |   |   |   |   |   |__ Footer.jsx
+|   |   |   |   |   |__ Header
+|   |   |   |   |   |   |__ (EMPTY)
+|   |   |   |   |   |__ Logo
+|   |   |   |   |   |   |__ Logo.jsx
+|   |   |   |   |   |   |__ LogoV2.jsx
+|   |   |   |   |   |__ Navbar
+|   |   |   |   |   |   |__ Navbar.jsx
+|   |   |   |   |   |__ Others
+|   |   |   |   |   |   |__ (EMPTY)
+|   |   |   |   |__ widgets
+|   |   |   |   |   |__ About
+|   |   |   |   |   |   |__ About.jsx
+|   |   |   |   |   |__ Contact
+|   |   |   |   |   |   |__ Contact.jsx
+|   |   |   |   |   |__ Gallery
+|   |   |   |   |   |   |__ Gallery.jsx
+|   |   |   |   |   |__ Hero
+|   |   |   |   |   |   |__ Hero.jsx
+|   |   |   |   |   |__ Others
+|   |   |   |   |   |   |__ (EMPTY)
+|   |   |   |   |   |__ Pricing
+|   |   |   |   |   |   |__ Pricing.jsx
+|   |   |   |   |   |__ Review
+|   |   |   |   |   |   |__ Review.jsx
+|   |   |   |   |   |__ Service
+|   |   |   |   |   |   |__ Service.jsx
+|   |   |   |   |   |__ Team
+|   |   |   |   |   |   |__ Team.jsx
+|   |   |   |__ layout.js
+|   |   |   |__ not-found.js
+|   |   |   |__ page.jsx
+|   |   |__ api/
+|   |   |   |__ cloudinary/
+|   |   |   |   |__ route.js
+|   |   |   |__ create-admin-user/
+|   |   |   |   |__ route.js
+|   |   |   |__ create-tenant/
+|   |   |   |   |__ route.js
+|   |   |   |__ delete-admin-user/
+|   |   |   |   |__ route.js
+|   |   |   |__ delete-shop/
+|   |   |   |   |__ route.js
+|   |   |   |__ get-shops/
+|   |   |   |   |__ route.js
+|   |   |   |__ magic-login/
+|   |   |   |   |__ route.js
+|   |   |   |__ manifest/
+|   |   |   |   |__ route.js
+|   |   |   |__ master-push/
+|   |   |   |   |__ route.js
+|   |   |   |__ theme-manager/
+|   |   |   |   |__ route.js
+|   |   |__ master-control-panel/
+|   |   |   |__ components/
+|   |   |   |   |__ DataOpsTab.jsx
+|   |   |   |   |__ ThemeBuilderTab.jsx
+|   |   |   |__ page.jsx
+|   |   |__ favicon.ico
+|   |   |__ globals.css
+|   |   |__ layout.js
+|   |__ lib/
+|   |   |__ componentRegistry.js
+|   |   |__ firebase-admin.js
+|   |   |__ firebase.js
+|   |   |__ phoneFormatter.js
+|__ theme builder presets (converted from components)/
+|   |__ About.html
+|   |__ Contact.html
+|   |__ Footer.html
+|   |__ Gallery.html
+|   |__ Hero.html
+|   |__ Logo.html
+|   |__ Navbar.html
+|   |__ Pricing.html
+|   |__ Review.html
+|   |__ Service.html
+|   |__ Team.html
+|__ .env.local
+|__ .gitignore
+|__ eslint.config.mjs
+|__ jsconfig.json
+|__ next.config.mjs
+|__ package-lock.json
+|__ package.json
+|__ postcss.config.mjs
+|__ Project_Map.txt
+|__ README.md

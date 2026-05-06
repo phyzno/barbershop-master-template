@@ -1,0 +1,219 @@
+<!-- CONTACT SECTION: VERSION 3 (THEME BUILDER READY) -->
+<section id="contact" class="pt-16 md:pt-20 pb-16 md:pb-24 bg-[#E2E4E5] text-[#1A1917] overflow-hidden relative">
+  
+  <style>
+    @media (max-width: 1279px) { 
+      .mobile-wobble-hover:hover { animation: mobile-wobble 0.8s ease-in-out; } 
+    }
+    @keyframes mobile-wobble { 
+      0%, 100% { transform: translateX(0) rotate(0deg); } 
+      15% { transform: translateX(-6px) rotate(-1.5deg); } 
+      30% { transform: translateX(5px) rotate(1deg); } 
+      45% { transform: translateX(-4px) rotate(-0.5deg); } 
+      60% { transform: translateX(2px) rotate(0deg); } 
+    }
+  </style>
+
+  <div class="max-w-7xl mx-auto px-6 md:px-12">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-12 md:gap-16 xl:gap-24 items-start mb-24 xl:mb-32">
+      
+      <!-- Left Column: Titles & Contact Info -->
+      <div class="xl:col-span-5">
+        <div class="mb-8 xl:mb-10">
+          <h2 class="text-5xl md:text-7xl xl:text-8xl font-black uppercase tracking-tighter leading-[0.85] mb-6 xl:mb-8">
+            Book Your <br />
+            <span class="font-serif italic font-light text-[#73634B] capitalize tracking-normal">Session.</span>
+          </h2>
+          <p class="text-[#1A1917]/60 font-medium text-base md:text-lg leading-relaxed max-w-sm italic">
+            Experience the pinnacle of male grooming. Secure your preferred artisan and time slot today.
+          </p>
+        </div>
+
+        <div class="space-y-8 border-t border-[#1A1917]/10 pt-8 xl:pt-10">
+          
+          <div class="flex items-start gap-6 group">
+            <div class="w-12 h-12 flex items-center justify-center border border-[#1A1917]/10 rounded-full group-hover:bg-[#1A1917] group-hover:text-white transition-all shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+            <div>
+              <h4 class="text-[10px] font-black uppercase tracking-[0.3em] text-[#9C8465] mb-2">Call Us</h4>
+              <a href="tel:{{shopData.contact.phone}}" class="text-xl md:text-2xl font-black tracking-tighter hover:text-[#9C8465] transition-colors inline-block">
+                {{shopData.contact.phone}}
+              </a>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-6 group">
+            <div class="w-12 h-12 flex items-center justify-center border border-[#1A1917]/10 rounded-full group-hover:bg-[#1A1917] group-hover:text-white transition-all shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </div>
+            <div>
+              <h4 class="text-[10px] font-black uppercase tracking-[0.3em] text-[#9C8465] mb-2">Email Us</h4>
+              <a href="mailto:{{shopData.contact.email}}" class="text-base md:text-lg font-bold uppercase tracking-tight break-all hover:text-[#9C8465] transition-colors inline-block">
+                {{shopData.contact.email}}
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: The Form -->
+      <div class="xl:col-span-7 relative">
+        <div class="absolute -inset-2 md:-inset-4 bg-[#1A1917] translate-x-2 translate-y-2 md:translate-x-4 md:translate-y-4 opacity-5 rounded-sm pointer-events-none"></div>
+        
+        <div class="relative bg-white p-6 md:p-10 xl:p-16 shadow-[30px_30px_60px_-15px_rgba(0,0,0,0.1)] xl:shadow-[60px_60px_100px_-20px_rgba(0,0,0,0.1)] transition-all duration-500 rounded-sm group/form xl:hover:shadow-[40px_50px_90px_-15px_rgba(156,132,101,0.15)] xl:hover:-translate-y-2 mobile-wobble-hover">
+          <form class="space-y-8 xl:space-y-10">
+            
+            <div class="relative flex flex-col gap-3 group">
+              <label class="text-[10px] font-black uppercase tracking-widest text-[#9C8465]">
+                Full Name
+              </label>
+              <input 
+                name="fullName" type="text" placeholder="e.g. Arthur Morgan" 
+                class="bg-transparent border-b-2 border-[#1A1917]/10 py-2 md:py-3 text-sm font-bold uppercase tracking-wider outline-none focus:border-[#1A1917] transition-all placeholder:text-[#1A1917]/10" 
+              />
+            </div>
+
+            <div class="flex flex-col gap-4 border border-[#1A1917]/5 p-4 rounded-sm bg-[#F4F4F4]/50">
+              <p class="text-[9px] font-black uppercase tracking-widest text-[#9C8465] flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#9C8465]"></span> 
+                Must provide at least one contact method (Email or Phone)
+              </p>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 mt-2">
+                
+                <div class="relative flex flex-col gap-2 group">
+                  <div class="flex justify-between items-end">
+                     <label class="text-[10px] font-black uppercase tracking-widest text-[#9C8465]">
+                       Email Address
+                     </label>
+                  </div>
+                  <input 
+                    name="email" type="email" placeholder="your@email.com" 
+                    class="bg-transparent border-b-2 border-[#1A1917]/10 py-2 text-sm font-bold tracking-wider outline-none focus:border-[#1A1917] transition-all placeholder:text-[#1A1917]/10 h-[40px]" 
+                  />
+                </div>
+                
+                <div class="relative flex flex-col gap-2 group">
+                  <div class="flex justify-between items-end">
+                     <label class="text-[10px] font-black uppercase tracking-widest text-[#9C8465]">
+                       Mobile Number
+                     </label>
+                  </div>
+                  <div class="flex items-center gap-2 border-b-2 border-[#1A1917]/10 focus-within:border-[#1A1917] transition-all h-[40px]">
+                     <div class="relative w-[70px] shrink-0 flex items-center justify-between h-full border-r border-[#1A1917]/10 pr-2">
+                        <span class="text-sm font-bold pointer-events-none mt-1">+1</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-400 pointer-events-none mt-1"><path d="m6 9 6 6 6-6"/></svg>
+                     </div>
+                     <input 
+                       name="phoneNumber" type="tel" placeholder="123 456 7890" 
+                       class="bg-transparent w-full py-2 pl-2 text-sm font-bold tracking-wider outline-none placeholder:text-[#1A1917]/10 h-full" 
+                     />
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <div class="relative flex flex-col gap-3">
+              <label class="text-[10px] font-black uppercase tracking-widest text-[#9C8465]">
+                Selected Service
+              </label>
+              <select 
+                name="service" 
+                class="bg-transparent border-b-2 border-[#1A1917]/10 py-2 md:py-3 text-sm font-bold uppercase tracking-wider outline-none focus:border-[#1A1917] transition-all appearance-none cursor-pointer"
+              >
+                <option value="">Choose Service</option>
+                <option value="general_query">General Query</option>
+                <option value="haircut">Hair Styling</option>
+                <option value="beard">Beard & Shave</option>
+                <option value="facial">Face & Skin</option>
+                <option value="massage">Body & Spa</option>
+                <option value="coloring">Packages</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-3">
+              <label class="text-[10px] font-black uppercase tracking-widest text-[#9C8465]">
+                Special Instructions
+              </label>
+              <textarea 
+                name="message" rows="3" placeholder="Tell us your preferences..." 
+                class="bg-transparent border-b-2 border-[#1A1917]/10 py-2 md:py-3 text-sm font-bold uppercase tracking-wider outline-none focus:border-[#1A1917] transition-all resize-none placeholder:text-[#1A1917]/10"
+              ></textarea>
+            </div>
+
+            <button 
+              type="button"
+              class="group relative w-full overflow-hidden bg-[#1A1917] text-white py-5 md:py-6 font-bold uppercase tracking-[0.2em] md:tracking-[0.3em] text-[10px] md:text-xs transition-all hover:bg-[#9C8465] active:bg-[#9C8465] active:scale-[0.98] rounded-sm"
+            >
+              <span class="relative z-10 flex items-center justify-center gap-3 md:gap-4">
+                Confirm Appointment 
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-hover:translate-x-2 group-active:translate-x-2 transition-transform"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Location & Time Table -->
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-16 xl:gap-24 items-center border-t border-[#1A1917]/10 pt-16 xl:pt-24">
+      
+      <div class="space-y-10 md:space-y-12">
+        <div>
+          <div class="flex items-center gap-3 mb-4 md:mb-6">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#9C8465]"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span class="uppercase tracking-[0.4em] text-[10px] font-bold text-[#9C8465]">Availability</span>
+          </div>
+          <h3 class="text-4xl md:text-5xl font-black uppercase tracking-tighter mb-4">
+            Operating <span class="font-serif italic font-light text-[#73634B] capitalize">Hours.</span>
+          </h3>
+          <p class="text-[#1A1917]/60 font-medium italic">
+            Walk-ins are welcome, but appointments are highly recommended to secure your preferred time.
+          </p>
+        </div>
+
+        <ul class="space-y-5 md:space-y-6 text-sm md:text-base font-bold uppercase tracking-widest text-[#1A1917]">
+          <!-- LOOP_START:operatingHours -->
+          <li class="flex justify-between items-end group">
+            <span>{{item.day}}</span>
+            <div class="flex-grow border-b-2 border-dotted border-[#1A1917]/20 mx-3 md:mx-4 mb-1.5 transition-colors group-hover:border-[#9C8465]"></div>
+            <span class="text-[#9C8465]">{{item.time}}</span>
+          </li>
+          <!-- LOOP_END:operatingHours -->
+        </ul>
+
+        <div class="p-5 md:p-6 bg-white border-l-4 border-[#9C8465] shadow-sm">
+          <p class="text-[10px] md:text-xs font-bold uppercase tracking-widest leading-relaxed">
+            <span class="text-[#9C8465]">Need a special time?</span><br/>
+            Contact us directly for VIP after-hours grooming sessions.
+          </p>
+        </div>
+      </div>
+
+      <div id="contact-map-section" class="relative h-[350px] md:h-[400px] xl:h-[500px] w-full bg-gray-200 overflow-hidden shadow-[15px_15px_0px_rgba(26,25,23,0.05)] md:shadow-[20px_20px_0px_rgba(26,25,23,0.05)] rounded-sm group">
+        <div class="absolute inset-0 border-[8px] md:border-[12px] xl:border-[16px] border-[#1A1917] pointer-events-none z-20"></div>
+        
+        <iframe 
+          title="Barbershop Location"
+          src="{{shopData.contact.mapLink}}" 
+          class="w-full h-full border-0 grayscale contrast-[1.1] brightness-[0.9] group-hover:grayscale-0 transition-all duration-1000 ease-in-out"
+          allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+
+        <div class="absolute bottom-6 left-6 right-6 md:bottom-8 md:left-8 md:right-8 xl:left-12 xl:right-auto bg-[#1A1917] text-white px-5 md:px-6 py-3 md:py-4 rounded-sm shadow-2xl z-30 pointer-events-none">
+           <div class="flex items-center gap-2 mb-1">
+             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#9C8465]"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+             <p class="text-[9px] md:text-[10px] font-black uppercase tracking-[0.4em] text-[#9C8465]">Location</p>
+           </div>
+           <p class="text-[10px] md:text-xs font-bold uppercase tracking-widest leading-relaxed">
+              {{shopData.contact.address}}
+           </p>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>
