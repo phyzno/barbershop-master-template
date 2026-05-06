@@ -63,8 +63,7 @@ export default function MasterControlPanel() {
           <input
             type="password" value={passcode} onChange={e => setPasscode(e.target.value)}
             placeholder="Enter Master Passcode"
-            className="w-full p-3 border-2 border-gray-200 focus:border-[#1A1917] outline-none text-center font-bold tracking-widest mb-4 rounded-sm text-[#1A1917] bg-white
-            [&:-webkit-autofill]:[-webkit-text-fill-color:#1A1917] [&:-webkit-autofill]:shadow-[0_0_0_1000px_white_inset]"
+            className="w-full p-3 border-2 border-gray-200 focus:border-[#1A1917] outline-none text-center font-bold tracking-widest mb-4 rounded-sm text-[#1A1917] bg-white [color-scheme:light]"
           />
           <button
             onClick={() => passcode === MASTER_PASSCODE ? setIsUnlocked(true) : alert("Invalid Passcode")}
