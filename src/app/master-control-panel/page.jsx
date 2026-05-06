@@ -56,14 +56,15 @@ export default function MasterControlPanel() {
 
   if (!isUnlocked) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
+      <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4 text-[#1A1917]">
         <div className="bg-white p-8 rounded-sm shadow-xl max-w-sm w-full text-center border-t-4 border-[#1A1917]">
           <Lock size={40} className="mx-auto mb-4 text-[#1A1917]" />
           <h2 className="text-xl font-black uppercase tracking-widest mb-4">Master Access</h2>
           <input
             type="password" value={passcode} onChange={e => setPasscode(e.target.value)}
             placeholder="Enter Master Passcode"
-            className="w-full p-3 border-2 border-gray-200 focus:border-[#1A1917] outline-none text-center font-bold tracking-widest mb-4 rounded-sm"
+            className="w-full p-3 border-2 border-gray-200 focus:border-[#1A1917] outline-none text-center font-bold tracking-widest mb-4 rounded-sm text-[#1A1917] bg-white
+            [&:-webkit-autofill]:[-webkit-text-fill-color:#1A1917] [&:-webkit-autofill]:shadow-[0_0_0_1000px_white_inset]"
           />
           <button
             onClick={() => passcode === MASTER_PASSCODE ? setIsUnlocked(true) : alert("Invalid Passcode")}
@@ -77,7 +78,7 @@ export default function MasterControlPanel() {
   }
 
   return (
-    <div className="min-h-screen bg-[#E2E4E5] p-6 md:p-12 pb-24 relative">
+    <div className="min-h-screen bg-[#E2E4E5] text-[#1A1917] p-6 md:p-12 pb-24 relative">
       <div className="max-w-6xl mx-auto space-y-8">
         
         {/* Header */}
