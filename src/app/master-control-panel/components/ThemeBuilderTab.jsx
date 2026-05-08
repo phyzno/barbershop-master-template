@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Loader2, Palette, Store, Code2, Eye, EyeOff, Save, Plus, GripVertical, Settings2, Trash2, CheckCircle, Image as ImageIcon, X, FolderPlus, FilePlus, UploadCloud, ChevronRight, ChevronDown, FileCode2, Edit2, Search, Type } from 'lucide-react';
+import { Loader2, Palette, Store, Code2, Eye, EyeOff, Save, Plus, GripVertical, Settings2, Trash2, CheckCircle, Image as ImageIcon, X, FolderPlus, FilePlus, UploadCloud, ChevronRight, ChevronDown, FileCode2, Edit2, Search, Type, Link2 } from 'lucide-react';
+import { WidgetSchema } from '@/lib/componentRegistry';
 
 // Helper: File to Base64 Converter
 const fileToBase64 = (file) => new Promise((resolve, reject) => {
@@ -48,6 +49,8 @@ export default function ThemeBuilderTab({ shops }) {
   const [themeSections, setThemeSections] = useState([]);
   
   const [viewMode, setViewMode] = useState('components');
+
+  const [actions, setActions] = useState({});
   
   // --- Branding & Hero States ---
   const [logoSettings, setLogoSettings] = useState({ logoComponent: 'Logo', logoImage: '', logoPublicId: null });
@@ -110,6 +113,7 @@ export default function ThemeBuilderTab({ shops }) {
         if (data.success) {
           const sortedSections = (data.sections || []).sort((a, b) => a.order - b.order);
           setThemeSections(sortedSections);
+          setActions(data.actions || {});
           
           if (data.logoSettings) {
             setLogoSettings(data.logoSettings);
@@ -429,7 +433,8 @@ export default function ThemeBuilderTab({ shops }) {
           shopId: selectedShop,
           sections: themeSections.map((s, i) => ({ ...s, order: i + 1 })),
           logoSettings: finalLogoSettings,
-          heroData: heroData
+          heroData: heroData,
+          actions: actions
         }),
       });
       const data = await response.json();
@@ -645,6 +650,12 @@ export default function ThemeBuilderTab({ shops }) {
               >
                 Branding
               </button>
+              <button 
+                onClick={() => setViewMode('actions')} 
+                className={`flex-1 py-2.5 text-[10px] font-black uppercase tracking-widest transition-colors ${viewMode === 'actions' ? 'bg-[#1A1917] text-white' : 'bg-gray-50 text-gray-500 hover:bg-gray-100'}`}
+              >
+                CTA & Links
+              </button>
             </div>
 
             {viewMode === 'components' ? (
@@ -750,7 +761,7 @@ export default function ThemeBuilderTab({ shops }) {
                   <p className="text-xs font-mono tracking-widest text-center px-8">Select a section to edit its code.</p>
                 </div>
               )
-            ) : (
+            ) : viewMode === 'branding' ? (
               // BRANDING SETTINGS PANEL (Logo + Hero Section)
               <>
                 <div className="bg-[#2d2d2d] border-b border-[#404040] p-3 flex justify-between items-center">
@@ -884,8 +895,110 @@ export default function ThemeBuilderTab({ shops }) {
                   </div>
                 </div>
               </>
-            )}
+            ) : (
+              // =========================================================
+              // নতুন ACTIONS UI ব্লক (CTA & Links)
+              // =========================================================
+              <>
+                <div className="bg-[#2d2d2d] border-b border-[#404040] p-3 flex justify-between items-center shrink-0">
+                  <div className="flex items-center gap-2">
+                    <Link2 size={16} className="text-[#9C8465]" />
+                    <h3 className="text-xs font-mono font-bold text-gray-300">Action & CTA Configuration</h3>
+                  </div>
+                </div>
+                
+                <div className="flex-grow p-8 overflow-y-auto custom-scrollbar">
+                  <div className="max-w-xl space-y-6">
+                    
+                    {themeSections.filter(s => s.isActive).map(section => {
+                      // Markdown হিডেন ইস্যু এড়াতে new RegExp ব্যবহার করা হয়েছে
+                      const widgetRegex = new RegExp('WIDGET: \s*([A-Za-z0-9_]+)');
+                      
+                      // কোড থেকে উইজেটের নাম বের করা (যেমন: Hero)
+                      const widgetMatch = section.code ? section.code.match(widgetRegex) : null;
+                      const widgetType = widgetMatch ? widgetMatch[1] : null;
+                      
+                      // Component Registry থেকে বাটন স্কিমা বের করা
+                      const expectedButtons = widgetType && WidgetSchema[widgetType] ? WidgetSchema[widgetType].buttons : null;
 
+                      // যদি এই উইজেটের জন্য কোনো বাটন রেজিস্ট্রি না থাকে, তবে স্কিপ করবে
+                      if (!expectedButtons || expectedButtons.length === 0) return null;
+
+                      return (
+                        <div key={section.id} className="space-y-4 animate-in fade-in duration-300 bg-[#252525] p-6 rounded-sm border border-[#404040]">
+                          <div className="border-b border-[#404040] pb-2 mb-4 flex justify-between items-center">
+                            <h4 className="text-xs font-black uppercase tracking-widest text-[#9C8465]">
+                              {section.name}
+                            </h4>
+                            <span className="text-[9px] font-mono text-gray-500 uppercase">{widgetType}</span>
+                          </div>
+                          
+                          <div className="space-y-6">
+                            {expectedButtons.map(btn => (
+                              <div key={btn.id} className="space-y-3 bg-[#1e1e1e] p-4 rounded-sm border border-[#333]">
+                                <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 flex items-center gap-2">
+                                  <ChevronRight size={12} className="text-[#9C8465]"/> {btn.label}
+                                </label>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                  <input 
+                                    type="text" 
+                                    placeholder="Button Text (e.g. Learn More)"
+                                    value={actions[section.id]?.[btn.id]?.text || ''}
+                                    onChange={(e) => setActions(prev => ({
+                                      ...prev,
+                                      [section.id]: {
+                                        // সেফটি চেক: যদি ডাটা না থাকে তবে ফোল্ডার বানাবে
+                                        ...(prev[section.id] || {}),
+                                        [btn.id]: { 
+                                          ...(prev[section.id]?.[btn.id] || {}), 
+                                          text: e.target.value 
+                                        }
+                                      }
+                                    }))}
+                                    className="w-full p-4 border-2 border-[#404040] bg-[#2d2d2d] text-white outline-none font-bold text-xs rounded-sm focus:border-[#9C8465] transition-colors"
+                                  />
+                                  <input 
+                                    type="text" 
+                                    placeholder="URL (e.g. /contact or #about)"
+                                    value={actions[section.id]?.[btn.id]?.url || ''}
+                                    onChange={(e) => setActions(prev => ({
+                                      ...prev,
+                                      [section.id]: {
+                                        // সেফটি চেক
+                                        ...(prev[section.id] || {}),
+                                        [btn.id]: { 
+                                          ...(prev[section.id]?.[btn.id] || {}), 
+                                          url: e.target.value 
+                                        }
+                                      }
+                                    }))}
+                                    className="w-full p-4 border-2 border-[#404040] bg-[#2d2d2d] text-white outline-none font-mono text-[10px] rounded-sm focus:border-[#9C8465] transition-colors"
+                                  />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                    
+                    {/* যদি কোনো সেকশনে বাটন না থাকে তবে মেসেজ দেখাবে */}
+                    {themeSections.filter(s => {
+                      const widgetRegex = new RegExp('WIDGET: \s*([A-Za-z0-9_]+)');
+                      const match = s.code ? s.code.match(widgetRegex) : null;
+                      return s.isActive && match && WidgetSchema[match[1]];
+                    }).length === 0 && (
+                      <div className="text-center text-gray-500 mt-10 text-[10px] font-bold uppercase tracking-widest border-2 border-dashed border-[#404040] p-10 rounded-sm">
+                        No configurable buttons found in active sections.
+                      </div>
+                    )}
+                    
+                  </div>
+                </div>
+              </>
+            )}
+            
           </div>
 
         </div>

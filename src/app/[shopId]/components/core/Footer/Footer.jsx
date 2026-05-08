@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect, useRef } from 'react';
 import { MapPin, Phone, Scissors, Send, Mail, Loader2, AlertCircle, X, CheckCircle2 } from 'lucide-react';
-import { GlobalLogoRegistry } from '@/lib/componentRegistry';
+import { WidgetMap } from '@/lib/componentRegistry';
 
 // Import initialized db from central firebase config
 import { doc, onSnapshot, collection, addDoc, serverTimestamp, query, where, getDocs, updateDoc } from 'firebase/firestore';
@@ -20,8 +20,10 @@ const SVGRenderer = ({ svgString }) => {
 };
 
 export default function Footer({ shopId }) {
-  const quickLinks = ["Services", "Gallery", "Pricing", "Book Now"];
-  const POPULAR_DOMAINS = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com']; 
+  const quickLinks = ["Services", "Gallery", "Pricing"];
+  const POPULAR_DOMAINS = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com'];
+  
+  const [bookAction, setBookAction] = useState({ text: 'Book Now', url: '#booknow' });
 
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [isSubscribing, setIsSubscribing] = useState(false);
@@ -200,8 +202,35 @@ export default function Footer({ shopId }) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // --- Dynamic Action Fetch Logic ---
+  useEffect(() => {
+    if (!shopId) return;
+
+    const themeRef = doc(db, 'shops', shopId, 'theme', 'frontend');
+    const unsubscribeTheme = onSnapshot(themeRef, (docSnap) => {
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        const sections = data.sections || [];
+        const actions = data.actions || {};
+        
+        // Footer সেকশনটি খুঁজে বের করা
+        const footerSection = sections.find(sec => sec.code && sec.code.includes('WIDGET: Footer'));
+        
+        // যদি Footer সেকশন এবং তার আন্ডারে bookBtn থাকে, তবে State আপডেট করা
+        if (footerSection && actions[footerSection.id]?.bookBtn) {
+          setBookAction({
+            text: actions[footerSection.id].bookBtn.text || 'Book Now',
+            url: actions[footerSection.id].bookBtn.url || '#booknow'
+          });
+        }
+      }
+    });
+
+    return () => unsubscribeTheme();
+  }, [shopId]);
+
   // ডায়নামিক লোগো সিলেক্ট করা (যদি না থাকে তবে ডিফল্ট Logo)
-  const ActiveLogo = GlobalLogoRegistry[settings.logoComponent] || GlobalLogoRegistry['Logo'];
+  const ActiveLogo = WidgetMap[settings.logoComponent] || WidgetMap['Logo'];
 
   return (
     <>
@@ -292,6 +321,12 @@ export default function Footer({ shopId }) {
                     </a>
                   </li>
                 ))}
+                <li>
+                  <a href={bookAction.url} className="group relative text-sm font-black uppercase tracking-widest text-[#9C8465] hover:text-white active:scale-95 hover:translate-x-2 transition-all duration-300 inline-block pb-1 origin-left">
+                    {bookAction.text}
+                    <span className="absolute left-0 bottom-0 w-0 h-[1.5px] bg-[#9C8465] -rotate-6 transform origin-center transition-all duration-300 group-hover:w-full group-active:w-full group-active:rotate-0"></span>
+                  </a>
+                </li>
               </ul>
             </div>
 

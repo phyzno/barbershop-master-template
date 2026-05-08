@@ -46,10 +46,24 @@ export async function GET(request) {
         };
 
     if (!themeDoc.exists) {
-      return NextResponse.json({ success: true, sections: defaultThemeBlueprint, logoSettings, heroData, isDefault: true });
+      return NextResponse.json({
+        success: true,
+        sections: defaultThemeBlueprint,
+        logoSettings,
+        heroData,
+        actions: {},
+        isDefault: true
+      });
     }
 
-    return NextResponse.json({ success: true, sections: themeDoc.data().sections || [], logoSettings, heroData, isDefault: false });
+    return NextResponse.json({
+      success: true,
+      sections: themeDoc.data().sections || [],
+      actions: themeDoc.data().actions || {},
+      logoSettings,
+      heroData,
+      isDefault: false
+    });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
@@ -58,7 +72,7 @@ export async function GET(request) {
 // POST: শপের থিম ডেটা, লোগো এবং হিরো সেটিং আপডেট/সেভ করা
 export async function POST(request) {
   try {
-    const { shopId, sections, logoSettings, heroData } = await request.json();
+    const { shopId, sections, logoSettings, heroData, actions } = await request.json();
 
     if (!shopId || !sections) {
       return NextResponse.json({ error: 'Shop ID and sections data are required' }, { status: 400 });
@@ -71,6 +85,7 @@ export async function POST(request) {
     const themeRef = adminDb.collection('shops').doc(shopId).collection('theme').doc('frontend');
     batch.set(themeRef, {
       sections: sections,
+      actions: actions || {},
       updatedAt: new Date().toISOString()
     }, { merge: true });
 

@@ -29,6 +29,8 @@ export default function About({ shopId }) {
   const [targetExp, setTargetExp] = useState(15);
   const [targetRating, setTargetRating] = useState(4.6);
 
+  const [discoverAction, setDiscoverAction] = useState({ text: 'Discover More', url: '#gallery' });
+
   // 1. Fetch data from Firebase dynamically based on shopId
   useEffect(() => {
     if (!shopId) return;
@@ -120,6 +122,32 @@ export default function About({ shopId }) {
     }
   }, [hasAnimated, targetRating]);
 
+  useEffect(() => {
+    if (!shopId) return;
+
+    const themeRef = doc(db, 'shops', shopId, 'theme', 'frontend');
+    const unsubscribeTheme = onSnapshot(themeRef, (docSnap) => {
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        const sections = data.sections || [];
+        const actions = data.actions || {};
+        
+        // About সেকশনটি খুঁজে বের করা
+        const aboutSection = sections.find(sec => sec.code && sec.code.includes('WIDGET: About'));
+        
+        // যদি About সেকশন এবং তার আন্ডারে discoverBtn থাকে, তবে State আপডেট করা
+        if (aboutSection && actions[aboutSection.id]?.discoverBtn) {
+          setDiscoverAction({
+            text: actions[aboutSection.id].discoverBtn.text || 'Discover More',
+            url: actions[aboutSection.id].discoverBtn.url || '#gallery'
+          });
+        }
+      }
+    });
+
+    return () => unsubscribeTheme();
+  }, [shopId]);
+
   return (
     // Premium Ash Color Background
     <section id="about" ref={sectionRef} className="py-24 bg-[#E2E4E5] text-[#1A1917] overflow-hidden">
@@ -208,8 +236,8 @@ export default function About({ shopId }) {
               </ul>
 
               <div className="mt-auto md:mt-0">
-                <a href="#gallery" className="group flex items-center gap-3 px-8 py-4 bg-[#1A1917] text-white hover:bg-[#9C8465] active:bg-[#9C8465] active:scale-[0.98] transition-all duration-300 font-bold uppercase tracking-[0.15em] text-sm rounded-sm shadow-xl w-max cursor-pointer">
-                  <span>Discover More</span>
+                <a href={discoverAction.url} className="group flex items-center gap-3 px-8 py-4 bg-[#1A1917] text-white hover:bg-[#9C8465] active:bg-[#9C8465] active:scale-[0.98] transition-all duration-300 font-bold uppercase tracking-[0.15em] text-sm rounded-sm shadow-xl w-max cursor-pointer">
+                  <span>{discoverAction.text}</span>
                   <ArrowRight size={16} className="group-hover:translate-x-1 group-active:translate-x-1 transition-transform" />
                 </a>
               </div>

@@ -1,24 +1,5 @@
 import { adminDb } from '@/lib/firebase-admin';
-
-// ============================================================================
-// ১. WIDGET REGISTRY
-// ============================================================================
-import Navbar from './components/core/Navbar/Navbar';
-import Footer from './components/core/Footer/Footer';
-import Logo from './components/core/Logo/Logo';
-
-import Hero from './components/widgets/Hero/Hero';
-import About from './components/widgets/About/About';
-import Service from './components/widgets/Service/Service';
-import Gallery from './components/widgets/Gallery/Gallery';
-import Contact from './components/widgets/Contact/Contact';
-import Pricing from './components/widgets/Pricing/Pricing';
-import Review from './components/widgets/Review/Review';
-import Team from './components/widgets/Team/Team';
-
-const WidgetMap = {
-  Navbar, Logo, Hero, About, Service, Services: Service, Gallery, Contact, Footer, Pricing, Review, Reviews: Review, Team
-};
+import { WidgetMap } from '@/lib/componentRegistry';
 
 // ============================================================================
 // ১.৫. FIRESTORE DATA SERIALIZER (The Fix for Next.js Error)

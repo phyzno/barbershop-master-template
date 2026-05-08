@@ -31,6 +31,11 @@ const Hero = ({ shopId }) => {
   });
   const [shopName, setShopName] = useState("The Gentlemen's Club");
 
+  const [heroActions, setHeroActions] = useState({
+    primaryBtn: { text: 'Make Appointment', url: '#booking' },
+    secondaryBtn: { text: 'Explore Services', url: '#services' }
+  });
+
   // Fetch dynamic data based on the specific shopId
   useEffect(() => {
     if (!shopId) return;
@@ -57,6 +62,40 @@ const Hero = ({ shopId }) => {
 
     return () => unsubscribe();
   }, [shopId]);
+
+  // --- Dynamic Action Fetch Logic (Theme/Frontend) ---
+  useEffect(() => {
+    if (!shopId) return;
+
+    const themeRef = doc(db, 'shops', shopId, 'theme', 'frontend');
+    const unsubscribeTheme = onSnapshot(themeRef, (docSnap) => {
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        const sections = data.sections || [];
+        const actions = data.actions || {};
+        
+        // Hero সেকশনটি খুঁজে বের করা
+        const heroSection = sections.find(sec => sec.code && sec.code.includes('WIDGET: Hero'));
+        
+        // যদি Hero সেকশন এবং তার আন্ডারে বাটনগুলো থাকে, তবে State আপডেট করা
+        if (heroSection && actions[heroSection.id]) {
+          setHeroActions({
+            primaryBtn: {
+              // Priority: ১. CTA Tab-এর ডাটা, ২. Branding Tab-এর ডাটা, ৩. Default Text
+              text: actions[heroSection.id].primaryBtn?.text || heroData.buttonText || 'Make Appointment',
+              url: actions[heroSection.id].primaryBtn?.url || '#booking'
+            },
+            secondaryBtn: {
+              text: actions[heroSection.id].secondaryBtn?.text || 'Explore Services',
+              url: actions[heroSection.id].secondaryBtn?.url || '#services'
+            }
+          });
+        }
+      }
+    });
+
+    return () => unsubscribeTheme();
+  }, [shopId, heroData.buttonText]); // heroData.buttonText যুক্ত করা হলো যেন লেটেস্ট ডাটা সিঙ্ক হয়
 
   // Initial load animation effect
   useEffect(() => {
@@ -217,14 +256,14 @@ const Hero = ({ shopId }) => {
         <div className={`flex flex-col sm:flex-row items-center gap-6 w-full sm:w-auto mt-2 transform transition-all duration-1000 delay-700 ease-out ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
           
           {/* Button 1: Dynamic Contact/Appointment Action */}
-          <button className="group relative flex items-center gap-3 px-8 py-4 bg-white text-black font-bold uppercase tracking-[0.2em] text-sm hover:bg-transparent hover:text-white active:scale-95 active:bg-transparent active:text-white border border-white transition-all duration-300 cursor-pointer">
+          <a href={heroActions.primaryBtn.url} className="group relative flex items-center gap-3 px-8 py-4 bg-white text-black font-bold uppercase tracking-[0.2em] text-sm hover:bg-transparent hover:text-white active:scale-95 active:bg-transparent active:text-white border border-white transition-all duration-300 cursor-pointer">
             <Calendar size={18} className="transition-colors duration-300" />
-            <span>{heroData.buttonText}</span>
-          </button>
+            <span>{heroActions.primaryBtn.text}</span>
+          </a>
           
           {/* Button 2: Explore Services Anchor */}
-          <a href="#services" className="group flex items-center gap-4 px-8 py-4 bg-transparent text-white/80 hover:text-white active:text-white active:scale-95 active:border-white active:bg-white/10 font-bold uppercase tracking-[0.2em] text-sm border border-white/10 hover:border-white hover:bg-white/5 hover:shadow-[0_0_15px_rgba(255,255,255,0.4)] transition-all duration-300 cursor-pointer">
-            <span className="transition-all duration-300 group-hover:scale-110 origin-left">Explore Services</span>
+          <a href={heroActions.secondaryBtn.url} className="group flex items-center gap-4 px-8 py-4 bg-transparent text-white/80 hover:text-white active:text-white active:scale-95 active:border-white active:bg-white/10 font-bold uppercase tracking-[0.2em] text-sm border border-white/10 hover:border-white hover:bg-white/5 hover:shadow-[0_0_15px_rgba(255,255,255,0.4)] transition-all duration-300 cursor-pointer">
+            <span className="transition-all duration-300 group-hover:scale-110 origin-left">{heroActions.secondaryBtn.text}</span>
             <div className="relative flex items-center justify-center w-8 h-8 rounded-full border border-white/30 group-hover:border-white group-hover:shadow-[0_0_8px_rgba(255,255,255,0.5)] transition-all duration-300">
               <ChevronRight size={16} className="text-white/70 group-hover:text-white group-hover:translate-x-0.5 transition-all duration-300" />
             </div>

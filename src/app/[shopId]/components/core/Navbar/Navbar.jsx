@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase'; // Ensure this path is correct
-import { GlobalLogoRegistry } from '@/lib/componentRegistry';
+import { WidgetMap } from '@/lib/componentRegistry';
 
 export default function Navbar({ shopId }) {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -12,6 +12,8 @@ export default function Navbar({ shopId }) {
   // ডায়নামিক লোগোর জন্য স্টেট
   const [logoComponent, setLogoComponent] = useState('Logo');
   const [logoImage, setLogoImage] = useState('');
+  
+  const [bookAction, setBookAction] = useState({ text: 'Book Now', url: '#booking' });
 
   // Handle scroll detection
   useEffect(() => {
@@ -46,6 +48,33 @@ export default function Navbar({ shopId }) {
     return () => unsubscribe();
   }, [shopId]);
 
+  // --- Dynamic Action Fetch Logic (Theme/Frontend) ---
+  useEffect(() => {
+    if (!shopId) return;
+
+    const themeRef = doc(db, 'shops', shopId, 'theme', 'frontend');
+    const unsubscribeTheme = onSnapshot(themeRef, (docSnap) => {
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        const sections = data.sections || [];
+        const actions = data.actions || {};
+        
+        // Navbar সেকশনটি খুঁজে বের করা
+        const navbarSection = sections.find(sec => sec.code && sec.code.includes('WIDGET: Navbar'));
+        
+        // যদি Navbar সেকশন এবং তার আন্ডারে bookBtn থাকে, তবে State আপডেট করা
+        if (navbarSection && actions[navbarSection.id]?.bookBtn) {
+          setBookAction({
+            text: actions[navbarSection.id].bookBtn.text || 'Book Now',
+            url: actions[navbarSection.id].bookBtn.url || '#booking'
+          });
+        }
+      }
+    });
+
+    return () => unsubscribeTheme();
+  }, [shopId]);
+
   const navLinks = [
     { name: "Home", href: "#" },
     { name: "About", href: "#about" },
@@ -58,7 +87,7 @@ export default function Navbar({ shopId }) {
   ];
 
   // ডায়নামিক লোগো সিলেক্ট করা (যদি না থাকে তবে ডিফল্ট Logo)
-  const ActiveLogo = GlobalLogoRegistry[logoComponent] || GlobalLogoRegistry['Logo'];
+  const ActiveLogo = WidgetMap[logoComponent] || WidgetMap['Logo'];
 
   return (
     <>
@@ -102,13 +131,13 @@ export default function Navbar({ shopId }) {
           <div className="flex items-center gap-4 z-50">
             {/* Desktop Booking Button */}
             <a
-              href="#booking"
+              href={bookAction.url}
               className={`hidden md:flex items-center justify-center rounded-none uppercase font-bold tracking-widest px-6 py-2.5 xl:px-8 xl:py-3 transition-all duration-300 border-2 shadow-md text-xs ${isScrolled
                   ? 'bg-[#1A1917] text-white border-[#1A1917] hover:bg-transparent hover:text-[#1A1917]'
                   : 'bg-transparent text-white border-white hover:bg-white hover:text-black'
                 }`}
             >
-              Book Now
+              {bookAction.text}
             </a>
 
             {/* Mobile Menu Toggle Button */}
@@ -156,11 +185,11 @@ export default function Navbar({ shopId }) {
             ))}
             <li className="pt-5 mt-2 border-t border-black/5">
               <a
-                href="#booking"
+                href={bookAction.url}
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="w-full flex items-center justify-center bg-[#1A1917] text-white border-none hover:bg-[#9C8465] active:scale-95 rounded-xl uppercase font-bold tracking-widest shadow-lg transition-all py-3.5 text-xs"
               >
-                Book Now
+                {bookAction.text}
               </a>
             </li>
           </ul>
