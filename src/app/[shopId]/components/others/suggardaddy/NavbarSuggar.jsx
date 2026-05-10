@@ -87,7 +87,7 @@ export default function Navbar({ shopId, pageSlug = 'home' }) {
           const defaultLinks = [
             { id: "homeBtn", defaultName: "Home", defaultHref: "/sugar-daddy/#" },
             { id: "aboutBtn", defaultName: "About", defaultHref: "/sugar-daddy/#about" },
-            { id: "ServicesBtn", defaultName: "Services", defaultHref: "#services" },
+            { id: "ServicesBtn", defaultName: "Services", defaultHref: "/sugar-daddy/#services" },
             { id: "TeamBtn", defaultName: "Team", defaultHref: "/sugar-daddy/#team" },
             { id: "GalleryBtn", defaultName: "Gallery", defaultHref: "/sugar-daddy/#gallery" },
             { id: "PricingBtn", defaultName: "Pricing", defaultHref: "/sugar-daddy/#pricing" },
@@ -131,13 +131,21 @@ export default function Navbar({ shopId, pageSlug = 'home' }) {
 
   // বুকিং মোডাল ট্রিগার ফাংশন
   const handleBookingClick = (e) => {
-    e.preventDefault(); // ডিফল্ট লিঙ্ক বিহেভিয়ার বন্ধ করা হলো
-    // গ্লোবাল ইভেন্ট ফায়ার করা হচ্ছে যা Hero কম্পোনেন্ট ক্যাচ করে মোডাল ওপেন করবে
+    e.preventDefault(); 
     window.dispatchEvent(new CustomEvent('openLocationModal', { detail: { type: 'book' } }));
     
     if (isMobileMenuOpen) {
-      setIsMobileMenuOpen(false); // মোবাইলে ক্লিক করার পর মেনু হাইড হয়ে যাবে
+      setIsMobileMenuOpen(false); 
     }
+  };
+
+  // স্মার্ট রাউটিং লজিক: অন্য পেজ থেকে সেকশন লিঙ্কগুলোতে ক্লিক করলে হোম পেজে রিডাইরেক্ট করবে
+  const getNavHref = (href) => {
+    if (!href) return '#';
+    if (pageSlug !== 'home' && href.startsWith('#')) {
+      return href === '#' ? '/' : `/${href}`;
+    }
+    return href;
   };
 
   return (
@@ -163,7 +171,7 @@ export default function Navbar({ shopId, pageSlug = 'home' }) {
               {navLinks.map((link) => (
                 <li key={link.name}>
                   <a
-                    href={link.href}
+                    href={getNavHref(link.href)}
                     target={link.targetMode === '_blank' ? '_blank' : '_self'}
                     className={`relative py-2 transition-colors group whitespace-nowrap ${isSolidNavbar ? 'text-[#1A1917]/80 hover:text-[#1A1917]' : 'text-white/80 hover:text-white drop-shadow-md'
                       }`}
@@ -179,7 +187,7 @@ export default function Navbar({ shopId, pageSlug = 'home' }) {
 
           {/* Action Buttons & Mobile Menu Toggle */}
           <div className="flex items-center gap-4 z-50">
-            {/* Desktop Booking Button (Now Triggers Modal) */}
+            {/* Desktop Booking Button */}
             <button
               onClick={handleBookingClick}
               className={`hidden md:flex items-center justify-center rounded-none uppercase font-bold tracking-widest px-6 py-2.5 xl:px-8 xl:py-3 transition-all duration-300 border-2 shadow-md text-xs cursor-pointer ${isSolidNavbar
@@ -223,7 +231,7 @@ export default function Navbar({ shopId, pageSlug = 'home' }) {
             {navLinks.map((link) => (
               <li key={link.name}>
                 <a
-                  href={link.href}
+                  href={getNavHref(link.href)}
                   target={link.targetMode === '_blank' ? '_blank' : '_self'}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="hover:text-[#9C8465] transition-colors block py-2"
@@ -233,7 +241,7 @@ export default function Navbar({ shopId, pageSlug = 'home' }) {
               </li>
             ))}
             <li className="pt-5 mt-2 border-t border-black/5">
-              {/* Mobile Booking Button (Now Triggers Modal) */}
+              {/* Mobile Booking Button */}
               <button
                 onClick={handleBookingClick}
                 className="w-full flex items-center justify-center bg-[#1A1917] text-white border-none hover:bg-[#9C8465] active:scale-95 rounded-xl uppercase font-bold tracking-widest shadow-lg transition-all py-3.5 text-xs"
