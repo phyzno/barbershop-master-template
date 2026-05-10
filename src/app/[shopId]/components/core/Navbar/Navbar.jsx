@@ -4,7 +4,7 @@ import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase'; // Ensure this path is correct
 import { WidgetMap } from '@/lib/componentRegistry';
 
-export default function Navbar({ shopId }) {
+export default function Navbar({ shopId, pageSlug = 'home' }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [shopName, setShopName] = useState("Barber Shop");
@@ -13,7 +13,18 @@ export default function Navbar({ shopId }) {
   const [logoComponent, setLogoComponent] = useState('Logo');
   const [logoImage, setLogoImage] = useState('');
   
-  const [bookAction, setBookAction] = useState({ text: 'Book Now', url: '#booking' });
+  const [bookAction, setBookAction] = useState({ text: 'Book Now', url: '#booking', targetMode: '_self' });
+
+  const [navLinks, setNavLinks] = useState([
+    { name: "Home", href: "#", targetMode: '_self' },
+    { name: "About", href: "#about", targetMode: '_self' },
+    { name: "Services", href: "#services", targetMode: '_self' },
+    { name: "Team", href: "#team", targetMode: '_self' },
+    { name: "Gallery", href: "#gallery", targetMode: '_self' },
+    { name: "Pricing", href: "#pricing", targetMode: '_self' },
+    { name: 'Reviews', href: '#reviews', targetMode: '_self' },
+    { name: "Contact", href: "#contact", targetMode: '_self' },
+  ]);
 
   // Handle scroll detection
   useEffect(() => {
@@ -48,7 +59,7 @@ export default function Navbar({ shopId }) {
     return () => unsubscribe();
   }, [shopId]);
 
-  // --- Dynamic Action Fetch Logic (Theme/Frontend) ---
+  // --- Dynamic Action Fetch Logic (Theme/Frontend - Page Scoped) ---
   useEffect(() => {
     if (!shopId) return;
 
@@ -56,35 +67,61 @@ export default function Navbar({ shopId }) {
     const unsubscribeTheme = onSnapshot(themeRef, (docSnap) => {
       if (docSnap.exists()) {
         const data = docSnap.data();
-        const sections = data.sections || [];
-        const actions = data.actions || {};
         
-        // Navbar সেকশনটি খুঁজে বের করা
+        // ১. স্লাগ অনুযায়ী সঠিক পেজ ডেটা এবং সেকশনগুলো বের করা
+        const pages = data.pages || {};
+        const currentPageData = pages[pageSlug] || {};
+        const sections = currentPageData.sections || [];
+        
+        // ২. পেজ-স্কোপড অ্যাকশনস ডেটা নেওয়া
+        const actions = data.actions || {};
+        const currentPageActions = actions[pageSlug] || {};
+        
+        // ৩. এই পেজের Navbar সেকশনটি খুঁজে বের করা
         const navbarSection = sections.find(sec => sec.code && sec.code.includes('WIDGET: Navbar'));
         
-        // যদি Navbar সেকশন এবং তার আন্ডারে bookBtn থাকে, তবে State আপডেট করা
-        if (navbarSection && actions[navbarSection.id]?.bookBtn) {
-          setBookAction({
-            text: actions[navbarSection.id].bookBtn.text || 'Book Now',
-            url: actions[navbarSection.id].bookBtn.url || '#booking'
+        if (navbarSection) {
+          const navbarActions = currentPageActions[navbarSection.id] || {};
+          
+          // ৪. WidgetSchema অনুযায়ী সব বাটন ডায়নামিক করা
+          const defaultLinks = [
+            { id: "homeBtn", defaultName: "Home", defaultHref: "#" },
+            { id: "aboutBtn", defaultName: "About", defaultHref: "#about" },
+            { id: "ServicesBtn", defaultName: "Services", defaultHref: "#services" },
+            { id: "TeamBtn", defaultName: "Team", defaultHref: "#team" },
+            { id: "GalleryBtn", defaultName: "Gallery", defaultHref: "#gallery" },
+            { id: "PricingBtn", defaultName: "Pricing", defaultHref: "#pricing" },
+            { id: "ReviewsBtn", defaultName: "Reviews", defaultHref: "#reviews" },
+            { id: "ContactBtn", defaultName: "Contact", defaultHref: "#contact" },
+          ];
+
+          const generatedLinks = defaultLinks.map(link => {
+            const btnData = navbarActions[link.id];
+            return {
+              name: btnData?.text || link.defaultName,
+              href: btnData?.url || link.defaultHref,
+              targetMode: btnData?.targetMode || '_self'
+            };
           });
+          
+          setNavLinks(generatedLinks);
+
+          // ৫. বুকিং বাটন ডায়নামিক করা
+          if (navbarActions.bookBtn) {
+            setBookAction({
+              text: navbarActions.bookBtn.text || 'Book Now',
+              url: navbarActions.bookBtn.url || '#booking',
+              targetMode: navbarActions.bookBtn.targetMode || '_self'
+            });
+          } else {
+            setBookAction({ text: 'Book Now', url: '#booking', targetMode: '_self' });
+          }
         }
       }
     });
 
     return () => unsubscribeTheme();
-  }, [shopId]);
-
-  const navLinks = [
-    { name: "Home", href: "#" },
-    { name: "About", href: "#about" },
-    { name: "Services", href: "#services" },
-    { name: "Team", href: "#team" },
-    { name: "Gallery", href: "#gallery" },
-    { name: "Pricing", href: "#pricing" },
-    { name: 'Reviews', href: '#reviews' },
-    { name: "Contact", href: "#contact" },
-  ];
+  }, [shopId, pageSlug]);
 
   // ডায়নামিক লোগো সিলেক্ট করা (যদি না থাকে তবে ডিফল্ট Logo)
   const ActiveLogo = WidgetMap[logoComponent] || WidgetMap['Logo'];
@@ -115,6 +152,7 @@ export default function Navbar({ shopId }) {
                 <li key={link.name}>
                   <a
                     href={link.href}
+                    target={link.targetMode === '_blank' ? '_blank' : '_self'}
                     className={`relative py-2 transition-colors group whitespace-nowrap ${isScrolled ? 'text-[#1A1917]/80 hover:text-[#1A1917]' : 'text-white/80 hover:text-white drop-shadow-md'
                       }`}
                   >
@@ -132,6 +170,7 @@ export default function Navbar({ shopId }) {
             {/* Desktop Booking Button */}
             <a
               href={bookAction.url}
+              target={bookAction.targetMode === '_blank' ? '_blank' : '_self'}
               className={`hidden md:flex items-center justify-center rounded-none uppercase font-bold tracking-widest px-6 py-2.5 xl:px-8 xl:py-3 transition-all duration-300 border-2 shadow-md text-xs ${isScrolled
                   ? 'bg-[#1A1917] text-white border-[#1A1917] hover:bg-transparent hover:text-[#1A1917]'
                   : 'bg-transparent text-white border-white hover:bg-white hover:text-black'
@@ -176,6 +215,7 @@ export default function Navbar({ shopId }) {
               <li key={link.name}>
                 <a
                   href={link.href}
+                  target={link.targetMode === '_blank' ? '_blank' : '_self'}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="hover:text-[#9C8465] transition-colors block py-2"
                 >
@@ -186,6 +226,7 @@ export default function Navbar({ shopId }) {
             <li className="pt-5 mt-2 border-t border-black/5">
               <a
                 href={bookAction.url}
+                target={bookAction.targetMode === '_blank' ? '_blank' : '_self'}
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="w-full flex items-center justify-center bg-[#1A1917] text-white border-none hover:bg-[#9C8465] active:scale-95 rounded-xl uppercase font-bold tracking-widest shadow-lg transition-all py-3.5 text-xs"
               >

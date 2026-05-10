@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Star, Award, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase'; // Ensure this points to your central firebase config
+import ScrollReveal from '@/app/[shopId]/components/core/ScrollReveal';
 
 export default function About({ shopId }) {
   const [expCount, setExpCount] = useState(0);
@@ -29,7 +30,11 @@ export default function About({ shopId }) {
   const [targetExp, setTargetExp] = useState(15);
   const [targetRating, setTargetRating] = useState(4.6);
 
-  const [discoverAction, setDiscoverAction] = useState({ text: 'Discover More', url: '#gallery' });
+  const [discoverAction, setDiscoverAction] = useState({ 
+    text: 'Discover More', 
+    url: '#gallery', 
+    targetMode: '_self' 
+  });
 
   // 1. Fetch data from Firebase dynamically based on shopId
   useEffect(() => {
@@ -139,7 +144,8 @@ export default function About({ shopId }) {
         if (aboutSection && actions[aboutSection.id]?.discoverBtn) {
           setDiscoverAction({
             text: actions[aboutSection.id].discoverBtn.text || 'Discover More',
-            url: actions[aboutSection.id].discoverBtn.url || '#gallery'
+            url: actions[aboutSection.id].discoverBtn.url || '#gallery',
+            targetMode: actions[aboutSection.id].discoverBtn.targetMode || '_self'
           });
         }
       }
@@ -158,51 +164,56 @@ export default function About({ shopId }) {
           {/* Left Side: Image with Thick Borders & Cards */}
           <div className="w-full lg:w-1/2 relative mt-10 lg:mt-0 flex flex-col">
             
-            {/* Image Wrapper */}
-            <div className="relative border-l-[16px] md:border-l-[24px] border-b-[16px] md:border-b-[24px] border-[#1A1917] pb-4 pl-4 rounded-bl-2xl group flex-grow flex flex-col h-full">
-              <div className="relative overflow-hidden rounded-tr-2xl rounded-bl-sm flex-grow min-h-[400px] w-full">
-                 <img
-                    src={aboutData.imageUrl}
-                    alt="Premium Barbershop"
-                    className="absolute inset-0 w-full h-full object-cover shadow-xl hover:grayscale-0 grayscale transition-transform duration-1000 group-hover:scale-105"
-                 />
-              </div>
-            </div>
-
-            {/* Dynamic Experience Card */}
-            <div className="absolute -top-4 -right-2 md:-top-10 md:-right-10 bg-white p-4 md:p-8 rounded-xl shadow-2xl border border-black/5 flex flex-col items-center animate-bounce-slow z-20 scale-90 md:scale-100">
-              <Award className="w-6 h-6 md:w-8 md:h-8 text-[#9C8465] mb-1 md:mb-2" />
-              <span className="text-3xl md:text-5xl font-black text-[#1A1917] leading-none">
-                {expCount}+
-              </span>
-              <span className="text-[8px] md:text-xs font-bold text-gray-500 uppercase tracking-[0.2em] text-center mt-1 md:mt-2">
-                Years Of<br/>Experience
-              </span>
-            </div>
-
-            {/* Dynamic Rating Card */}
-            <div className="absolute bottom-6 -left-4 md:bottom-10 md:-left-12 bg-white p-3 md:p-6 rounded-xl shadow-2xl border border-black/5 flex items-center gap-3 md:gap-4 z-20 scale-90 md:scale-100">
-              <div className="p-2 md:p-4 bg-[#9C8465]/10 rounded-full flex-shrink-0">
-                <Star className="fill-[#9C8465] text-[#9C8465] w-5 h-5 md:w-8 md:h-8" />
-              </div>
-              <div>
-                <p className="text-xl md:text-3xl font-black text-[#1A1917] leading-none">
-                  {ratingCount}/5
-                </p>
-                {/* Dynamic Star Generator */}
-                <div className="flex text-[#9C8465] mt-1 mb-1">
-                  {[1, 2, 3, 4, 5].map((starIdx) => (
-                    <Star 
-                      key={starIdx} 
-                      className={`fill-current w-2 h-2 md:w-3 md:h-3 ${
-                        starIdx <= Math.round(ratingCount) ? 'opacity-100' : 'opacity-30'
-                      }`} 
-                    />
-                  ))}
+            {/* Image Wrapper (সবার প্রথমে আসবে) */}
+            <ScrollReveal delay={0} className="relative flex-grow flex flex-col h-full">
+              <div className="relative border-l-[16px] md:border-l-[24px] border-b-[16px] md:border-b-[24px] border-[#1A1917] pb-4 pl-4 rounded-bl-2xl group flex-grow flex flex-col h-full">
+                <div className="relative overflow-hidden rounded-tr-2xl rounded-bl-sm flex-grow min-h-[400px] w-full">
+                   <img
+                      src={aboutData.imageUrl}
+                      alt="Premium Barbershop"
+                      className="absolute inset-0 w-full h-full object-cover shadow-xl hover:grayscale-0 grayscale transition-transform duration-1000 group-hover:scale-105"
+                   />
                 </div>
-                <p className="text-[8px] md:text-[10px] font-bold text-gray-500 uppercase tracking-widest">Client Reviews</p>
               </div>
-            </div>
+            </ScrollReveal>
+
+            {/* Dynamic Experience Card (একটু পরে ভাসতে ভাসতে আসবে) */}
+            <ScrollReveal delay={150} className="absolute -top-4 -right-2 md:-top-10 md:-right-10 z-20 scale-90 md:scale-100">
+              <div className="bg-white p-4 md:p-8 rounded-xl shadow-2xl border border-black/5 flex flex-col items-center animate-bounce-slow">
+                <Award className="w-6 h-6 md:w-8 md:h-8 text-[#9C8465] mb-1 md:mb-2" />
+                <span className="text-3xl md:text-5xl font-black text-[#1A1917] leading-none">
+                  {expCount}+
+                </span>
+                <span className="text-[8px] md:text-xs font-bold text-gray-500 uppercase tracking-[0.2em] text-center mt-1 md:mt-2">
+                  Years Of<br/>Experience
+                </span>
+              </div>
+            </ScrollReveal>
+
+            {/* Dynamic Rating Card (সবশেষে আসবে) */}
+            <ScrollReveal delay={300} className="absolute bottom-6 -left-4 md:bottom-10 md:-left-12 z-20 scale-90 md:scale-100">
+              <div className="bg-white p-3 md:p-6 rounded-xl shadow-2xl border border-black/5 flex items-center gap-3 md:gap-4">
+                <div className="p-2 md:p-4 bg-[#9C8465]/10 rounded-full flex-shrink-0">
+                  <Star className="fill-[#9C8465] text-[#9C8465] w-5 h-5 md:w-8 md:h-8" />
+                </div>
+                <div>
+                  <p className="text-xl md:text-3xl font-black text-[#1A1917] leading-none">
+                    {ratingCount}/5
+                  </p>
+                  <div className="flex text-[#9C8465] mt-1 mb-1">
+                    {[1, 2, 3, 4, 5].map((starIdx) => (
+                      <Star 
+                        key={starIdx} 
+                        className={`fill-current w-2 h-2 md:w-3 md:h-3 ${
+                          starIdx <= Math.round(ratingCount) ? 'opacity-100' : 'opacity-30'
+                        }`} 
+                      />
+                    ))}
+                  </div>
+                  <p className="text-[8px] md:text-[10px] font-bold text-gray-500 uppercase tracking-widest">Client Reviews</p>
+                </div>
+              </div>
+            </ScrollReveal>
 
           </div>
 
@@ -212,35 +223,48 @@ export default function About({ shopId }) {
             <div className="relative border-l-[16px] md:border-l-[24px] border-t-[16px] md:border-t-[24px] border-[#1A1917] pt-8 pl-6 md:pt-12 md:pl-10 rounded-tl-2xl flex-grow flex flex-col justify-center">
 
               {/* Dynamic Titles */}
-              <h2 className="text-5xl md:text-6xl lg:text-7xl font-black uppercase tracking-tight leading-[1.1] mb-8 text-[#1A1917]">
-                {aboutData.title} <span className="font-serif italic font-light text-[#73634B] capitalize">{aboutData.italicTitle}</span>
-              </h2>
+              <ScrollReveal delay={100}>
+                <h2 className="text-5xl md:text-6xl lg:text-7xl font-black uppercase tracking-tight leading-[1.1] mb-8 text-[#1A1917]">
+                  {aboutData.title} <span className="font-serif italic font-light text-[#73634B] capitalize">{aboutData.italicTitle}</span>
+                </h2>
+              </ScrollReveal>
 
               {/* Dynamic Paragraphs */}
-              <div className="space-y-6 text-[#1A1917]/70 font-medium text-base md:text-lg leading-relaxed mb-10 max-w-lg">
-                {aboutData.paragraphs.map((para, idx) => (
-                  <p key={idx}>{para}</p>
-                ))}
-              </div>
+              <ScrollReveal delay={200}>
+                <div className="space-y-6 text-[#1A1917]/70 font-medium text-base md:text-lg leading-relaxed mb-10 max-w-lg">
+                  {aboutData.paragraphs.map((para, idx) => (
+                    <p key={idx}>{para}</p>
+                  ))}
+                </div>
+              </ScrollReveal>
 
               {/* Dynamic Features List */}
-              <ul className="space-y-5 mb-12 text-sm md:text-base font-bold text-[#1A1917] uppercase tracking-wider">
-                {aboutData.features.map((feature, idx) => (
-                  <li key={idx} className="flex items-center gap-4 group">
-                    <div className="p-2 bg-[#9C8465]/10 rounded-full group-hover:bg-[#9C8465]/20 transition-colors">
-                        <CheckCircle2 className="text-[#9C8465] w-5 h-5 shrink-0" />
-                    </div>
-                    {feature}
-                  </li>
-                ))}
-              </ul>
+              <ScrollReveal delay={300}>
+                <ul className="space-y-5 mb-12 text-sm md:text-base font-bold text-[#1A1917] uppercase tracking-wider">
+                  {aboutData.features.map((feature, idx) => (
+                    <li key={idx} className="flex items-center gap-4 group">
+                      <div className="p-2 bg-[#9C8465]/10 rounded-full group-hover:bg-[#9C8465]/20 transition-colors">
+                          <CheckCircle2 className="text-[#9C8465] w-5 h-5 shrink-0" />
+                      </div>
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+              </ScrollReveal>
 
-              <div className="mt-auto md:mt-0">
-                <a href={discoverAction.url} className="group flex items-center gap-3 px-8 py-4 bg-[#1A1917] text-white hover:bg-[#9C8465] active:bg-[#9C8465] active:scale-[0.98] transition-all duration-300 font-bold uppercase tracking-[0.15em] text-sm rounded-sm shadow-xl w-max cursor-pointer">
-                  <span>{discoverAction.text}</span>
-                  <ArrowRight size={16} className="group-hover:translate-x-1 group-active:translate-x-1 transition-transform" />
-                </a>
-              </div>
+              {/* Action Button */}
+              <ScrollReveal delay={400}>
+                <div className="mt-auto md:mt-0">
+                  <a 
+                    href={discoverAction.url} 
+                    target={discoverAction.targetMode === '_blank' ? '_blank' : '_self'}
+                    className="group flex items-center gap-3 px-8 py-4 bg-[#1A1917] text-white hover:bg-[#9C8465] active:bg-[#9C8465] active:scale-[0.98] transition-all duration-300 font-bold uppercase tracking-[0.15em] text-sm rounded-sm shadow-xl w-max cursor-pointer"
+                  >
+                    <span>{discoverAction.text}</span>
+                    <ArrowRight size={16} className="group-hover:translate-x-1 group-active:translate-x-1 transition-transform" />
+                  </a>
+                </div>
+              </ScrollReveal>
 
             </div>
             

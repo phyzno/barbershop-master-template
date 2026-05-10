@@ -1,5 +1,6 @@
 import { adminDb } from '@/lib/firebase-admin';
 import { WidgetMap } from '@/lib/componentRegistry';
+import MagicScrollInterceptor from '@/app/[shopId]/components/core/MagicScrollInterceptor';
 
 // ============================================================================
 // ১.৫. FIRESTORE DATA SERIALIZER (The Fix for Next.js Error)
@@ -61,7 +62,8 @@ const processThemeCode = (codeString, shopData) => {
 };
 
 export default async function ShopFrontend({ params }) {
-  const { shopId } = await params;
+  const { shopId, slug } = await params;
+  const currentPageKey = (slug && slug.length > 0) ? slug[0] : 'home';
   
   if (!shopId || typeof shopId !== 'string') {
     return (
@@ -107,10 +109,26 @@ export default async function ShopFrontend({ params }) {
   };
 
   const themeDoc = await adminDb.collection('shops').doc(shopId).collection('theme').doc('frontend').get();
-  let sections = [];
+  let pageSections = [];
 
-  if (themeDoc.exists && themeDoc.data().sections) {
-    sections = themeDoc.data().sections;
+  if (themeDoc.exists && (themeDoc.data().sections || themeDoc.data().pages)) {
+    const data = themeDoc.data();
+    
+    // Backward compatibility: পুরনো ডাটাবেস স্ট্রাকচার সাপোর্ট করার জন্য
+    const pages = data.pages || { home: { name: "Home", sections: data.sections || [] } };
+    
+    const currentPageData = pages[currentPageKey];
+
+    // যদি ভিজিট করা পেজটি ডাটাবেসে না থাকে
+    if (!currentPageData) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-gray-100">
+           <h1 className="text-3xl font-black text-gray-800 uppercase tracking-widest">404 | Page Not Found</h1>
+        </div>
+      );
+    }
+    
+    pageSections = currentPageData.sections;
   } else {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#E2E4E5]">
@@ -122,7 +140,7 @@ export default async function ShopFrontend({ params }) {
     );
   }
 
-  const activeSections = sections
+  const activeSections = pageSections
     .filter(section => section.isActive)
     .sort((a, b) => a.order - b.order);
 
@@ -139,7 +157,7 @@ export default async function ShopFrontend({ params }) {
       if (WidgetComponent) {
         return (
           <div key={section.id} id={section.id}>
-            <WidgetComponent shopId={shopId} shopData={shopData} />
+            <WidgetComponent shopId={shopId} shopData={shopData} pageSlug={currentPageKey} />
           </div>
         );
       } else {
@@ -162,6 +180,9 @@ export default async function ShopFrontend({ params }) {
 
   return (
     <div className="w-full min-h-screen bg-white">
+      {/* গ্লোবাল স্ক্রল হ্যান্ডলার (অদৃশ্য থাকবে) */}
+      <MagicScrollInterceptor />
+      
       {activeSections.map((section) => renderSection(section))}
     </div>
   );

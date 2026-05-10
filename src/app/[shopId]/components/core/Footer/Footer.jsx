@@ -3,6 +3,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { MapPin, Phone, Scissors, Send, Mail, Loader2, AlertCircle, X, CheckCircle2 } from 'lucide-react';
 import { WidgetMap } from '@/lib/componentRegistry';
 
+// ScrollReveal Import
+import ScrollReveal from '@/app/[shopId]/components/core/ScrollReveal';
+
 // Import initialized db from central firebase config
 import { doc, onSnapshot, collection, addDoc, serverTimestamp, query, where, getDocs, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -19,11 +22,15 @@ const SVGRenderer = ({ svgString }) => {
   return <div className="w-5 h-5 flex items-center justify-center [&>svg]:w-full [&>svg]:h-full [&>svg]:fill-current [&>svg *]:fill-current transition-all duration-300" dangerouslySetInnerHTML={{ __html: svgString }} />;
 };
 
-export default function Footer({ shopId }) {
-  const quickLinks = ["Services", "Gallery", "Pricing"];
+export default function Footer({ shopId, pageSlug = 'home' }) {
   const POPULAR_DOMAINS = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com'];
   
-  const [bookAction, setBookAction] = useState({ text: 'Book Now', url: '#booknow' });
+  const [bookAction, setBookAction] = useState({ text: 'Book Now', url: '#booknow', targetMode: '_self' });
+  const [footerLinks, setFooterLinks] = useState([
+    { name: "Services", href: "#services", targetMode: '_self' },
+    { name: "Gallery", href: "#gallery", targetMode: '_self' },
+    { name: "Pricing", href: "#pricing", targetMode: '_self' }
+  ]);
 
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [isSubscribing, setIsSubscribing] = useState(false);
@@ -49,7 +56,7 @@ export default function Footer({ shopId }) {
     otherSocials: [],
     establishedYear: '2010',
     shopName: "Barber Shop",
-    logoComponent: "Logo", // ডায়নামিক লোগোর জন্য নতুন স্টেট
+    logoComponent: "Logo", 
     logoImage: ""
   });
 
@@ -65,7 +72,6 @@ export default function Footer({ shopId }) {
         let fetchedPhones = data.contact?.phones || [];
         let fetchedEmails = data.contact?.emails || [];
 
-        // Single value fallback to array structure if needed
         if (fetchedPhones.length === 0 && data.contact?.phone) {
            fetchedPhones = [{ code: '+1', number: data.contact.phone, isFeatured: true }];
         }
@@ -83,7 +89,7 @@ export default function Footer({ shopId }) {
           otherSocials: data.socials?.otherSocials || [],
           establishedYear: data.shopInfo?.establishedYear || '2010',
           shopName: data.shopInfo?.name || "Barber Shop",
-          logoComponent: data.theme?.logoComponent || "Logo", // থিম থেকে লোগো কম্পোনেন্টের নাম নেওয়া
+          logoComponent: data.theme?.logoComponent || "Logo",
           logoImage: data.theme?.logoImage || ""
         }));
       }
@@ -156,9 +162,7 @@ export default function Footer({ shopId }) {
     
     try {
       const emailToSave = newsletterEmail.trim().toLowerCase(); 
-      // Save subscriber to the specific shop's sub-collection
       const subsRef = collection(db, 'shops', shopId, 'subscribers');
-
       const q = query(subsRef, where("email", "==", emailToSave));
       const querySnapshot = await getDocs(q);
 
@@ -202,7 +206,7 @@ export default function Footer({ shopId }) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // --- Dynamic Action Fetch Logic ---
+  // --- Dynamic Action Fetch Logic (Theme/Frontend - Page Scoped) ---
   useEffect(() => {
     if (!shopId) return;
 
@@ -210,26 +214,57 @@ export default function Footer({ shopId }) {
     const unsubscribeTheme = onSnapshot(themeRef, (docSnap) => {
       if (docSnap.exists()) {
         const data = docSnap.data();
-        const sections = data.sections || [];
-        const actions = data.actions || {};
         
-        // Footer সেকশনটি খুঁজে বের করা
+        // ১. স্লাগ অনুযায়ী বর্তমান পেজের ডেটা এবং সেকশনগুলো নেওয়া
+        const pages = data.pages || {};
+        const currentPageData = pages[pageSlug] || {};
+        const sections = currentPageData.sections || [];
+        
+        // ২. পেজ-স্কোপড অ্যাকশনস ডেটা নেওয়া
+        const actions = data.actions || {};
+        const currentPageActions = actions[pageSlug] || {};
+        
+        // ৩. এই পেজের Footer সেকশনটি খুঁজে বের করা
         const footerSection = sections.find(sec => sec.code && sec.code.includes('WIDGET: Footer'));
         
-        // যদি Footer সেকশন এবং তার আন্ডারে bookBtn থাকে, তবে State আপডেট করা
-        if (footerSection && actions[footerSection.id]?.bookBtn) {
-          setBookAction({
-            text: actions[footerSection.id].bookBtn.text || 'Book Now',
-            url: actions[footerSection.id].bookBtn.url || '#booknow'
+        if (footerSection) {
+          const footerActions = currentPageActions[footerSection.id] || {};
+          
+          // ৪. Footer-এর ৩টি কুয়িক লিংক ডায়নামিক করা (স্কিমা অনুযায়ী)
+          const defaultLinks = [
+            { id: "ServicesBtn", defaultName: "Services", defaultHref: "#services" },
+            { id: "GalleryBtn", defaultName: "Gallery", defaultHref: "#gallery" },
+            { id: "PricingBtn", defaultName: "Pricing", defaultHref: "#pricing" },
+          ];
+
+          const generatedLinks = defaultLinks.map(link => {
+            const btnData = footerActions[link.id];
+            return {
+              name: btnData?.text || link.defaultName,
+              href: btnData?.url || link.defaultHref,
+              targetMode: btnData?.targetMode || '_self'
+            };
           });
+          
+          setFooterLinks(generatedLinks);
+
+          // ৫. বুকিং বাটন ডায়নামিক করা
+          if (footerActions.bookBtn) {
+            setBookAction({
+              text: footerActions.bookBtn.text || 'Book Now',
+              url: footerActions.bookBtn.url || '#booknow',
+              targetMode: footerActions.bookBtn.targetMode || '_self'
+            });
+          } else {
+            setBookAction({ text: 'Book Now', url: '#booknow', targetMode: '_self' });
+          }
         }
       }
     });
 
     return () => unsubscribeTheme();
-  }, [shopId]);
+  }, [shopId, pageSlug]);
 
-  // ডায়নামিক লোগো সিলেক্ট করা (যদি না থাকে তবে ডিফল্ট Logo)
   const ActiveLogo = WidgetMap[settings.logoComponent] || WidgetMap['Logo'];
 
   return (
@@ -239,7 +274,8 @@ export default function Footer({ shopId }) {
 
           {/* Top Section */}
           <div className="flex flex-col lg:flex-row gap-12 lg:gap-16 items-start justify-between mb-16 lg:mb-24">
-            <div className="max-w-xl w-full">
+            
+            <ScrollReveal delay={0} className="max-w-xl w-full">
               <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tighter leading-none mb-8">
                 Join The <span className="font-serif italic font-light text-[#9C8465] capitalize">Gentlemen's Club.</span>
               </h2>
@@ -284,12 +320,9 @@ export default function Footer({ shopId }) {
                   </div>
                 )}
               </form>
-            </div>
+            </ScrollReveal>
 
-            <div className="flex flex-col items-end text-right w-full lg:w-auto mt-4 lg:mt-0">
-              {/* ======================================================== */}
-              {/* DYNAMIC LOGO RENDERER: Props exactly same as before      */}
-              {/* ======================================================== */}
+            <ScrollReveal delay={150} className="flex flex-col items-end text-right w-full lg:w-auto mt-4 lg:mt-0">
               <ActiveLogo
                 shopName={settings.shopName}
                 logoImage={settings.logoComponent === 'LogoText' ? null : settings.logoImage}
@@ -304,33 +337,42 @@ export default function Footer({ shopId }) {
               <p className="text-white/40 text-xs font-bold uppercase tracking-[0.3em] max-w-[200px] leading-relaxed">
                 Elevating standards since {settings.establishedYear}.
               </p>
-            </div>
+            </ScrollReveal>
           </div>
 
           {/* Middle Section */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-y-12 lg:gap-y-16 gap-x-8 lg:gap-x-20 mb-16 lg:mb-24 border-t border-white/5 pt-12 lg:pt-16">
 
-            <div className="flex flex-col">
+            <ScrollReveal delay={0} className="flex flex-col">
               <h4 className="font-black uppercase tracking-widest text-xs text-[#9C8465] mb-8">Navigation</h4>
               <ul className="space-y-4">
-                {quickLinks.map((link) => (
-                  <li key={link}>
-                    <a href={`#${link.toLowerCase().replace(' ', '')}`} className="group relative text-sm font-bold uppercase tracking-widest text-white/50 hover:text-white active:text-[#9C8465] active:scale-95 hover:translate-x-2 transition-all duration-300 inline-block pb-1 origin-left">
-                      {link}
+                {/* quickLinks-এর বদলে footerLinks স্টেট ম্যাপ করা হলো */}
+                {footerLinks.map((link) => (
+                  <li key={link.name}>
+                    <a 
+                      href={link.href} 
+                      target={link.targetMode === '_blank' ? '_blank' : '_self'}
+                      className="group relative text-sm font-bold uppercase tracking-widest text-white/50 hover:text-white active:text-[#9C8465] active:scale-95 hover:translate-x-2 transition-all duration-300 inline-block pb-1 origin-left"
+                    >
+                      {link.name}
                       <span className="absolute left-0 bottom-0 w-0 h-[1.5px] bg-[#9C8465] -rotate-6 transform origin-center transition-all duration-300 group-hover:w-full group-active:w-full group-active:rotate-0"></span>
                     </a>
                   </li>
                 ))}
                 <li>
-                  <a href={bookAction.url} className="group relative text-sm font-black uppercase tracking-widest text-[#9C8465] hover:text-white active:scale-95 hover:translate-x-2 transition-all duration-300 inline-block pb-1 origin-left">
+                  <a 
+                    href={bookAction.url} 
+                    target={bookAction.targetMode === '_blank' ? '_blank' : '_self'}
+                    className="group relative text-sm font-black uppercase tracking-widest text-[#9C8465] hover:text-white active:scale-95 hover:translate-x-2 transition-all duration-300 inline-block pb-1 origin-left"
+                  >
                     {bookAction.text}
                     <span className="absolute left-0 bottom-0 w-0 h-[1.5px] bg-[#9C8465] -rotate-6 transform origin-center transition-all duration-300 group-hover:w-full group-active:w-full group-active:rotate-0"></span>
                   </a>
                 </li>
               </ul>
-            </div>
+            </ScrollReveal>
 
-            <div className="flex flex-col">
+            <ScrollReveal delay={100} className="flex flex-col">
               <h4 className="font-black uppercase tracking-widest text-xs text-[#9C8465] mb-8">Availability</h4>
               <ul className="space-y-4 text-xs font-bold uppercase tracking-widest text-white/50">
                 {settings.operatingHours && settings.operatingHours.length > 0 ? (
@@ -346,10 +388,10 @@ export default function Footer({ shopId }) {
                   <li className="text-white/30 italic normal-case">No schedule set.</li>
                 )}
               </ul>
-            </div>
+            </ScrollReveal>
 
             {/* Contact Details */}
-            <div className="flex flex-col">
+            <ScrollReveal delay={200} className="flex flex-col">
               <h4 className="font-black uppercase tracking-widest text-xs text-[#9C8465] mb-8">Contact</h4>
               <div className="space-y-6">
 
@@ -395,10 +437,10 @@ export default function Footer({ shopId }) {
                 )}
 
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* Socials */}
-            <div className="flex flex-col">
+            <ScrollReveal delay={300} className="flex flex-col">
               <h4 className="font-black uppercase tracking-widest text-xs text-[#9C8465] mb-8">Follow Us</h4>
               <div className="flex flex-wrap gap-4">
 
@@ -425,29 +467,29 @@ export default function Footer({ shopId }) {
                 ))}
 
               </div>
-            </div>
+            </ScrollReveal>
 
           </div>
 
           {/* Bottom Credits */}
-          <div className="relative border-t border-white/5 pt-12 flex flex-col md:flex-row items-center justify-between gap-6">
-            <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-white/20 text-center md:text-left hover:text-white/40 transition-colors cursor-default">
+          <ScrollReveal delay={400} className="relative border-t border-white/5 pt-12 flex flex-col md:flex-row items-center justify-between gap-6 w-full">
+            <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-white/20 text-center md:text-left hover:text-white/40 transition-colors cursor-default z-10">
               © {new Date().getFullYear()} Crafted by Master Barbers. All Rights Reserved.
             </p>
-            <div className="flex gap-8 text-[10px] font-bold uppercase tracking-widest text-white/20">
+            <div className="flex gap-8 text-[10px] font-bold uppercase tracking-widest text-white/20 z-10">
               <a href="#" className="hover:text-[#9C8465] active:scale-95 active:text-white transition-all duration-300 inline-block">Privacy</a>
               <a href="#" className="hover:text-[#9C8465] active:scale-95 active:text-white transition-all duration-300 inline-block">Terms</a>
             </div>
 
-            <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 text-[12vw] font-black text-white/[0.02] uppercase select-none pointer-events-none whitespace-nowrap">
+            <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 text-[12vw] font-black text-white/[0.02] uppercase select-none pointer-events-none whitespace-nowrap z-0">
               ESTD {settings.establishedYear} • ESTD {settings.establishedYear}
             </div>
-          </div>
+          </ScrollReveal>
 
         </div>
       </footer>
 
-      {/* Premium Custom Modal / Popup */}
+      {/* Premium Custom Modal / Popup (Not wrapped in ScrollReveal to keep z-index/fixed position intact) */}
       {modalConfig.isOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-300">
           <div className="bg-[#E2E4E5] p-8 max-w-sm w-full shadow-2xl relative border-t-[6px] border-[#1A1917] animate-in zoom-in-95 duration-300 rounded-sm">

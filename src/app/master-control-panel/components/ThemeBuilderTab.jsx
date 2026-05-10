@@ -47,6 +47,9 @@ export default function ThemeBuilderTab({ shops }) {
   const [selectedShop, setSelectedShop] = useState('');
   const [loadingTheme, setLoadingTheme] = useState(false);
   const [themeSections, setThemeSections] = useState([]);
+
+  const [pagesData, setPagesData] = useState({});
+  const [activePageSlug, setActivePageSlug] = useState('home');
   
   const [viewMode, setViewMode] = useState('components');
 
@@ -111,8 +114,16 @@ export default function ThemeBuilderTab({ shops }) {
         const response = await fetch(`/api/theme-manager?shopId=${shopId}`);
         const data = await response.json();
         if (data.success) {
-          const sortedSections = (data.sections || []).sort((a, b) => a.order - b.order);
+          setPagesData(data.pages); // ডেটাবেস থেকে পাওয়া পুরো পেজ অবজেক্ট সেভ করছি
+          
+          // 'home' পেজ ডিফল্ট সিলেক্টেড থাকবে, না থাকলে প্রথম যে পেজটি আছে সেটি
+          const initialPage = data.pages['home'] ? 'home' : Object.keys(data.pages)[0];
+          setActivePageSlug(initialPage);
+          
+          // শুধুমাত্র সিলেক্টেড পেজের সেকশনগুলো themeSections-এ লোড করছি
+          const sortedSections = (data.pages[initialPage]?.sections || []).sort((a, b) => a.order - b.order);
           setThemeSections(sortedSections);
+          
           setActions(data.actions || {});
           
           if (data.logoSettings) {
@@ -139,6 +150,83 @@ export default function ThemeBuilderTab({ shops }) {
         setLoadingTheme(false);
       }
     }
+  };
+
+  // পেজ পরিবর্তন করার ফাংশন
+  const handlePageChange = (newSlug) => {
+    // ১. বর্তমান পেজের পরিবর্তনগুলো pagesData-তে সেভ করে রাখা
+    const updatedPages = {
+      ...pagesData,
+      [activePageSlug]: {
+        ...pagesData[activePageSlug],
+        sections: themeSections
+      }
+    };
+    setPagesData(updatedPages);
+
+    // ২. নতুন পেজ সিলেক্ট করা এবং তার সেকশনগুলো লোড করা
+    setActivePageSlug(newSlug);
+    const newSections = updatedPages[newSlug]?.sections || [];
+    setThemeSections(newSections);
+    setActiveEditor(null);
+  };
+
+  // নতুন পেজ তৈরি করার ফাংশন
+  const handleAddNewPage = () => {
+    const newSlug = window.prompt("Enter new page slug (e.g. about, services, contact):");
+    if (!newSlug || newSlug.trim() === '') return;
+    
+    // স্পেস বা বড় হাতের অক্ষর থাকলে সেটি ঠিক করে নেওয়া
+    const slugFormat = newSlug.trim().toLowerCase().replace(/\s+/g, '-');
+    
+    if (pagesData[slugFormat]) {
+      alert("This page already exists!");
+      return;
+    }
+
+    // বর্তমান পেজটি সেভ করে নতুন পেজ অ্যাড করা
+    const updatedPages = {
+      ...pagesData,
+      [activePageSlug]: { ...pagesData[activePageSlug], sections: themeSections },
+      [slugFormat]: { name: slugFormat.charAt(0).toUpperCase() + slugFormat.slice(1), sections: [] }
+    };
+    
+    setPagesData(updatedPages);
+    setActivePageSlug(slugFormat);
+    setThemeSections([]); // নতুন পেজ তাই সেকশন ফাঁকা
+    setActiveEditor(null);
+  };
+
+  // পেজ ডিলিট করার ফাংশন
+  const handleDeletePage = () => {
+    if (activePageSlug === 'home') {
+      alert("You cannot delete the home page!");
+      return;
+    }
+    
+    if (!window.confirm(`Are you sure you want to delete the "/${activePageSlug}" page? This action cannot be undone.`)) {
+      return;
+    }
+
+    // ১. pagesData থেকে পেজটি রিমুভ করা
+    const updatedPages = { ...pagesData };
+    delete updatedPages[activePageSlug];
+    setPagesData(updatedPages);
+
+    // ২. actions থেকেও রিমুভ করা (যাতে গারবেজ ডেটা না থাকে)
+    const updatedActions = { ...actions };
+    delete updatedActions[activePageSlug];
+    setActions(updatedActions);
+
+    // ৩. heroData থেকেও রিমুভ করা
+    const updatedHeroData = { ...heroData };
+    delete updatedHeroData[activePageSlug];
+    setHeroData(updatedHeroData);
+    
+    // ডিলিট করার পর অটোমেটিক 'home' পেজে চলে যাবে
+    setActivePageSlug('home');
+    setThemeSections(updatedPages['home']?.sections || []);
+    setActiveEditor(null);
   };
 
   const openEditor = (section) => {
@@ -426,17 +514,28 @@ export default function ThemeBuilderTab({ shops }) {
       // ===============================================
       // ২. ফায়ারবেস/ডাটাবেস সেভ লজিক
       // ===============================================
+      
+      // সেভ করার আগে বর্তমান পেজের লেটেস্ট সেকশনগুলো pagesData-তে সিঙ্ক করে নেওয়া
+      const pagesToSave = {
+        ...pagesData,
+        [activePageSlug]: {
+          ...pagesData[activePageSlug],
+          sections: themeSections.map((s, i) => ({ ...s, order: i + 1 }))
+        }
+      };
+
       const response = await fetch('/api/theme-manager', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           shopId: selectedShop,
-          sections: themeSections.map((s, i) => ({ ...s, order: i + 1 })),
+          pages: pagesToSave, // sections-এর বদলে লেটেস্ট pages অবজেক্ট পাঠাচ্ছি
           logoSettings: finalLogoSettings,
           heroData: heroData,
           actions: actions
         }),
       });
+
       const data = await response.json();
       if (data.success) {
         setSaveStatus('success');
@@ -660,6 +759,49 @@ export default function ThemeBuilderTab({ shops }) {
 
             {viewMode === 'components' ? (
               <>
+                {/* --- PAGE MANAGER UI (Redesigned) --- */}
+                <div className="bg-gray-200 p-3 rounded-sm mb-6 border border-gray-300 flex flex-col gap-3">
+                  
+                  {/* Top Row: Title & Action Buttons */}
+                  <div className="flex justify-between items-center">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-gray-500">
+                      Page Manager
+                    </span>
+                    <div className="flex items-center gap-2">
+                      {activePageSlug !== 'home' && (
+                        <button
+                          onClick={handleDeletePage}
+                          className="text-[10px] bg-red-100 text-red-600 px-2.5 py-1.5 rounded-sm uppercase font-black tracking-widest flex items-center gap-1 hover:bg-red-500 hover:text-white transition-colors shadow-sm"
+                          title="Delete Current Page"
+                        >
+                          <Trash2 size={12} /> Delete
+                        </button>
+                      )}
+                      <button
+                        onClick={handleAddNewPage}
+                        className="text-[10px] bg-white text-[#1A1917] px-2.5 py-1.5 rounded-sm uppercase font-black tracking-widest flex items-center gap-1 hover:bg-[#1A1917] hover:text-white transition-colors shadow-sm border border-gray-300"
+                        title="Create a New Page"
+                      >
+                        <Plus size={12} /> New Page
+                      </button>
+                    </div>
+                  </div>
+                  
+                  {/* Bottom Row: Full-width Dropdown */}
+                  <select
+                    value={activePageSlug}
+                    onChange={(e) => handlePageChange(e.target.value)}
+                    className="w-full bg-white border-2 border-gray-300 p-2.5 text-xs font-black text-[#1A1917] outline-none cursor-pointer uppercase tracking-widest rounded-sm focus:border-[#9C8465] transition-colors"
+                  >
+                    {Object.keys(pagesData).map((slug) => (
+                      <option key={slug} value={slug} className="font-bold">
+                        /{slug} - {pagesData[slug].name || slug}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                
+                {/* --- COMPONENTS HEADER --- */}
                 <div className="flex justify-between items-center mb-4 pb-2 border-b border-gray-200 relative">
                    <h3 className="text-xs font-black uppercase tracking-widest text-[#1A1917] flex items-center gap-2">
                      <Settings2 size={14}/> Components
@@ -860,8 +1002,14 @@ export default function ThemeBuilderTab({ shops }) {
                         <div className="space-y-2">
                           <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 block">Main Title (Dynamic)</label>
                           <textarea
-                            value={heroData.title}
-                            onChange={e => setHeroData({...heroData, title: e.target.value})}
+                            value={heroData[activePageSlug]?.title || ''}
+                            onChange={e => setHeroData({
+                              ...heroData,
+                              [activePageSlug]: {
+                                ...(heroData[activePageSlug] || {}),
+                                title: e.target.value
+                              }
+                            })}
                             placeholder="e.g., Mastering The Art Of Grooming"
                             rows={2}
                             className="w-full p-4 border-2 border-[#404040] bg-[#1e1e1e] text-white outline-none font-bold text-sm rounded-sm focus:border-[#9C8465] resize-none custom-scrollbar"
@@ -871,8 +1019,14 @@ export default function ThemeBuilderTab({ shops }) {
                         <div className="space-y-2">
                           <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 block">Subtitle</label>
                           <textarea
-                            value={heroData.subtitle}
-                            onChange={e => setHeroData({...heroData, subtitle: e.target.value})}
+                            value={heroData[activePageSlug]?.subtitle || ''}
+                            onChange={e => setHeroData({
+                              ...heroData,
+                              [activePageSlug]: {
+                                ...(heroData[activePageSlug] || {}),
+                                subtitle: e.target.value
+                              }
+                            })}
                             placeholder="e.g., Experience world-class haircuts..."
                             rows={3}
                             className="w-full p-4 border-2 border-[#404040] bg-[#1e1e1e] text-white outline-none font-medium text-xs rounded-sm focus:border-[#9C8465] resize-none custom-scrollbar leading-relaxed"
@@ -883,8 +1037,14 @@ export default function ThemeBuilderTab({ shops }) {
                           <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 block">Primary Button Text</label>
                           <input
                             type="text"
-                            value={heroData.buttonText}
-                            onChange={e => setHeroData({...heroData, buttonText: e.target.value})}
+                            value={heroData[activePageSlug]?.buttonText || ''}
+                            onChange={e => setHeroData({
+                              ...heroData,
+                              [activePageSlug]: {
+                                ...(heroData[activePageSlug] || {}),
+                                buttonText: e.target.value
+                              }
+                            })}
                             placeholder="e.g., Make Appointment"
                             className="w-full p-4 border-2 border-[#404040] bg-[#1e1e1e] text-white outline-none font-bold text-sm rounded-sm focus:border-[#9C8465]"
                           />
@@ -940,41 +1100,71 @@ export default function ThemeBuilderTab({ shops }) {
                                   <ChevronRight size={12} className="text-[#9C8465]"/> {btn.label}
                                 </label>
                                 
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                  {/* ১. Button Text Input */}
                                   <input 
                                     type="text" 
                                     placeholder="Button Text (e.g. Learn More)"
-                                    value={actions[section.id]?.[btn.id]?.text || ''}
+                                    value={actions[activePageSlug]?.[section.id]?.[btn.id]?.text || ''}
                                     onChange={(e) => setActions(prev => ({
                                       ...prev,
-                                      [section.id]: {
-                                        // সেফটি চেক: যদি ডাটা না থাকে তবে ফোল্ডার বানাবে
-                                        ...(prev[section.id] || {}),
-                                        [btn.id]: { 
-                                          ...(prev[section.id]?.[btn.id] || {}), 
-                                          text: e.target.value 
+                                      [activePageSlug]: {
+                                        ...(prev[activePageSlug] || {}),
+                                        [section.id]: {
+                                          ...(prev[activePageSlug]?.[section.id] || {}),
+                                          [btn.id]: { 
+                                            ...(prev[activePageSlug]?.[section.id]?.[btn.id] || {}), 
+                                            text: e.target.value 
+                                          }
                                         }
                                       }
                                     }))}
                                     className="w-full p-4 border-2 border-[#404040] bg-[#2d2d2d] text-white outline-none font-bold text-xs rounded-sm focus:border-[#9C8465] transition-colors"
                                   />
+                                  
+                                  {/* ২. Button URL Input */}
                                   <input 
                                     type="text" 
                                     placeholder="URL (e.g. /contact or #about)"
-                                    value={actions[section.id]?.[btn.id]?.url || ''}
+                                    value={actions[activePageSlug]?.[section.id]?.[btn.id]?.url || ''}
                                     onChange={(e) => setActions(prev => ({
                                       ...prev,
-                                      [section.id]: {
-                                        // সেফটি চেক
-                                        ...(prev[section.id] || {}),
-                                        [btn.id]: { 
-                                          ...(prev[section.id]?.[btn.id] || {}), 
-                                          url: e.target.value 
+                                      [activePageSlug]: {
+                                        ...(prev[activePageSlug] || {}),
+                                        [section.id]: {
+                                          ...(prev[activePageSlug]?.[section.id] || {}),
+                                          [btn.id]: { 
+                                            ...(prev[activePageSlug]?.[section.id]?.[btn.id] || {}), 
+                                            url: e.target.value 
+                                          }
                                         }
                                       }
                                     }))}
                                     className="w-full p-4 border-2 border-[#404040] bg-[#2d2d2d] text-white outline-none font-mono text-[10px] rounded-sm focus:border-[#9C8465] transition-colors"
                                   />
+
+                                  {/* ৩. New: Target Mode Dropdown */}
+                                  <select
+                                    value={actions[activePageSlug]?.[section.id]?.[btn.id]?.targetMode || '_self'}
+                                    onChange={(e) => setActions(prev => ({
+                                      ...prev,
+                                      [activePageSlug]: {
+                                        ...(prev[activePageSlug] || {}),
+                                        [section.id]: {
+                                          ...(prev[activePageSlug]?.[section.id] || {}),
+                                          [btn.id]: { 
+                                            ...(prev[activePageSlug]?.[section.id]?.[btn.id] || {}), 
+                                            targetMode: e.target.value 
+                                          }
+                                        }
+                                      }
+                                    }))}
+                                    className="w-full p-4 border-2 border-[#404040] bg-[#2d2d2d] text-gray-300 outline-none font-bold text-[10px] uppercase tracking-widest rounded-sm focus:border-[#9C8465] transition-colors cursor-pointer"
+                                  >
+                                    <option value="_self">Same Tab (Default)</option>
+                                    <option value="_blank">New Tab</option>
+                                    <option value="modal">In-App Popup</option>
+                                  </select>
                                 </div>
                               </div>
                             ))}

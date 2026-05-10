@@ -48,7 +48,10 @@ export async function GET(request) {
     if (!themeDoc.exists) {
       return NextResponse.json({
         success: true,
-        sections: defaultThemeBlueprint,
+        // নতুন স্ট্রাকচার: ফ্ল্যাট sections-এর বদলে pages অবজেক্ট
+        pages: {
+          home: { name: "Home", sections: defaultThemeBlueprint }
+        },
         logoSettings,
         heroData,
         actions: {},
@@ -56,12 +59,46 @@ export async function GET(request) {
       });
     }
 
+    const data = themeDoc.data();
+    
+    // Backward compatibility: যদি পুরনো শপের ডাটাবেসে শুধু sections থাকে
+    let pagesData = data.pages;
+    if (!pagesData && data.sections) {
+      pagesData = { 
+        home: { name: "Home", sections: data.sections } 
+      };
+    }
+
+    // ========================================================
+    // ACTIONS BACKWARD COMPATIBILITY (Page Scoped)
+    // ========================================================
+    let actionsData = data.actions || {};
+    // যদি সরাসরি সেকশন আইডি দিয়ে শুরু হয় (ওল্ড স্ট্রাকচার), তবে 'home' দিয়ে র‍্যাপ করুন
+    const isOldActions = Object.keys(actionsData).some(key => key.startsWith('sec_'));
+    if (isOldActions) {
+      actionsData = {
+        home: actionsData
+      };
+    }
+
+    // ========================================================
+    // HERO DATA BACKWARD COMPATIBILITY (Page Scoped)
+    // ========================================================
+    // থিম ডকুমেন্ট থেকে পেজ-স্কোপড heroData নেওয়া
+    let themeHeroData = data.heroData || {};
+    // যদি থিম ডকে কোনো heroData না থাকে, তবে গ্লোবাল শপ ডকুমেন্টের hero ডেটাকে 'home' এর ডিফল্ট হিসেবে ধরুন
+    if (Object.keys(themeHeroData).length === 0) {
+      themeHeroData = {
+        home: heroData
+      };
+    }
+
     return NextResponse.json({
       success: true,
-      sections: themeDoc.data().sections || [],
-      actions: themeDoc.data().actions || {},
+      pages: pagesData || { home: { name: "Home", sections: [] } },
+      actions: actionsData,
       logoSettings,
-      heroData,
+      heroData: themeHeroData,
       isDefault: false
     });
   } catch (error) {
@@ -72,22 +109,23 @@ export async function GET(request) {
 // POST: শপের থিম ডেটা, লোগো এবং হিরো সেটিং আপডেট/সেভ করা
 export async function POST(request) {
   try {
-    const { shopId, sections, logoSettings, heroData, actions } = await request.json();
+    // request.json() থেকে sections এর বদলে pages রিসিভ করছি
+    const { shopId, pages, logoSettings, heroData, actions } = await request.json();
 
-    if (!shopId || !sections) {
-      return NextResponse.json({ error: 'Shop ID and sections data are required' }, { status: 400 });
+    if (!shopId || !pages) {
+      return NextResponse.json({ error: 'Shop ID and pages data are required' }, { status: 400 });
     }
 
-    // Batch Operation শুরু করা
     const batch = adminDb.batch();
 
-    // ১. থিম সেকশন সেভ করা
+    // ১. থিম সেকশন সেভ করা (এখানে এখন pages সেভ হবে)
     const themeRef = adminDb.collection('shops').doc(shopId).collection('theme').doc('frontend');
     batch.set(themeRef, {
-      sections: sections,
+      pages: pages,
       actions: actions || {},
+      heroData: heroData || {},
       updatedAt: new Date().toISOString()
-    }, { merge: true });
+    }, { mergeFields: ['pages', 'actions', 'heroData', 'updatedAt'] });
 
     // ২. মেইন শপ ডকুমেন্টে লোগো এবং হিরো ডেটা পুশ করা (মার্জ পদ্ধতিতে)
     const shopUpdates = {};

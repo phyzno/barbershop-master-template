@@ -1,5 +1,4 @@
 @import "tailwindcss";
-
 @plugin "daisyui";
 
 :root {
@@ -10,4 +9,48 @@
 
 body {
   @apply bg-base-100 text-base-content;
+  overflow-x: hidden; /* হরাইজন্টাল স্ক্রল ইস্যু এড়ানোর জন্য */
 }
+
+/* ২. Scroll Reveal Classes (High Performance GPU Accelerated) */
+.reveal-element {
+  opacity: 0;
+  transform: translateY(30px); /* খুব বেশি নিচ থেকে না এসে হালকা নিচ থেকে আসবে */
+  transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ১. পেজের ডিফল্ট স্মুথ স্ক্রল বন্ধ রাখতে হবে (ম্যাজিক স্ক্রলের স্বার্থে) */
+html {
+  scroll-behavior: auto !important;
+}
+
+/* ২. চিকন এবং কাস্টম স্ক্রলবার */
+::-webkit-scrollbar {
+  width: 5px; /* একদম চিকন ৫ পিক্সেল */
+}
+
+::-webkit-scrollbar-track {
+  background: transparent; 
+}
+
+::-webkit-scrollbar-thumb {
+  background: #9C8465; /* আপনার সেই গোল্ডেন কালার */
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #1A1917; /* হোভার করলে কালো হবে */
+}
+
+/* ফায়ারফক্সের জন্য */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #9C8465 transparent;
+}
+

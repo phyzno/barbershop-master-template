@@ -2,6 +2,9 @@
 import React, { useState, useEffect } from 'react';
 import { Calendar, Clock, MapPin, ChevronRight } from 'lucide-react';
 
+// ScrollReveal Import
+import ScrollReveal from '@/app/[shopId]/components/core/ScrollReveal';
+
 // Import initialized db from your central firebase configuration
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase'; 
@@ -12,10 +15,9 @@ const heroImages = [
   "https://images.unsplash.com/photo-1599351431247-f13294764782?q=80&w=2000&auto=format&fit=crop"  
 ];
 
-const Hero = ({ shopId }) => {
+const Hero = ({ shopId, pageSlug = 'home' }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [prevSlide, setPrevSlide] = useState(0); 
-  const [isLoaded, setIsLoaded] = useState(false); 
   const [todayHours, setTodayHours] = useState("Loading...");
   const [operatingHours, setOperatingHours] = useState([]);
 
@@ -32,8 +34,8 @@ const Hero = ({ shopId }) => {
   const [shopName, setShopName] = useState("The Gentlemen's Club");
 
   const [heroActions, setHeroActions] = useState({
-    primaryBtn: { text: 'Make Appointment', url: '#booking' },
-    secondaryBtn: { text: 'Explore Services', url: '#services' }
+    primaryBtn: { text: 'Make Appointment', url: '#booking', targetMode: '_self' },
+    secondaryBtn: { text: 'Explore Services', url: '#services', targetMode: '_self' }
   });
 
   // Fetch dynamic data based on the specific shopId
@@ -63,7 +65,7 @@ const Hero = ({ shopId }) => {
     return () => unsubscribe();
   }, [shopId]);
 
-  // --- Dynamic Action Fetch Logic (Theme/Frontend) ---
+  // --- Dynamic Action & Hero Content Fetch Logic (Theme/Frontend - Page Scoped) ---
   useEffect(() => {
     if (!shopId) return;
 
@@ -71,23 +73,38 @@ const Hero = ({ shopId }) => {
     const unsubscribeTheme = onSnapshot(themeRef, (docSnap) => {
       if (docSnap.exists()) {
         const data = docSnap.data();
-        const sections = data.sections || [];
-        const actions = data.actions || {};
         
-        // Hero সেকশনটি খুঁজে বের করা
+        // ১. পেজ-স্কোপড Hero কন্টেন্ট (Title, Subtitle, default buttonText) লোড করা
+        const pageHero = data.heroData?.[pageSlug];
+        if (pageHero) {
+          setHeroData(pageHero);
+        }
+
+        // ২. স্লাগ অনুযায়ী বর্তমান পেজের ডেটা এবং সেকশনগুলো নেওয়া
+        const pages = data.pages || {};
+        const currentPageData = pages[pageSlug] || {};
+        const sections = currentPageData.sections || [];
+        
+        // ৩. পেজ-স্কোপড অ্যাকশনস ডেটা নেওয়া
+        const actions = data.actions || {};
+        const currentPageActions = actions[pageSlug] || {};
+        
+        // ৪. এই পেজের Hero সেকশনটি খুঁজে বের করা
         const heroSection = sections.find(sec => sec.code && sec.code.includes('WIDGET: Hero'));
         
-        // যদি Hero সেকশন এবং তার আন্ডারে বাটনগুলো থাকে, তবে State আপডেট করা
-        if (heroSection && actions[heroSection.id]) {
+        // ৫. Hero বাটনগুলো পেজ-স্কোপড অ্যাকশন অনুযায়ী সেট করা
+        if (heroSection && currentPageActions[heroSection.id]) {
+          const currentHeroActions = currentPageActions[heroSection.id];
           setHeroActions({
             primaryBtn: {
-              // Priority: ১. CTA Tab-এর ডাটা, ২. Branding Tab-এর ডাটা, ৩. Default Text
-              text: actions[heroSection.id].primaryBtn?.text || heroData.buttonText || 'Make Appointment',
-              url: actions[heroSection.id].primaryBtn?.url || '#booking'
+              text: currentHeroActions.primaryBtn?.text || pageHero?.buttonText || heroData.buttonText || 'Make Appointment',
+              url: currentHeroActions.primaryBtn?.url || '#booking',
+              targetMode: currentHeroActions.primaryBtn?.targetMode || '_self'
             },
             secondaryBtn: {
-              text: actions[heroSection.id].secondaryBtn?.text || 'Explore Services',
-              url: actions[heroSection.id].secondaryBtn?.url || '#services'
+              text: currentHeroActions.secondaryBtn?.text || 'Explore Services',
+              url: currentHeroActions.secondaryBtn?.url || '#services',
+              targetMode: currentHeroActions.secondaryBtn?.targetMode || '_self'
             }
           });
         }
@@ -95,15 +112,7 @@ const Hero = ({ shopId }) => {
     });
 
     return () => unsubscribeTheme();
-  }, [shopId, heroData.buttonText]); // heroData.buttonText যুক্ত করা হলো যেন লেটেস্ট ডাটা সিঙ্ক হয়
-
-  // Initial load animation effect
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoaded(true);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, []);
+  }, [shopId, heroData.buttonText, pageSlug]);
 
   // Dynamic Operating Hours Logic
   useEffect(() => {
@@ -236,73 +245,97 @@ const Hero = ({ shopId }) => {
       <div className="relative z-40 w-full max-w-7xl mx-auto px-6 md:px-12 flex flex-col items-center text-center mt-20">
         
         {/* Premium Tagline with Animated Moving Star Border */}
-        <div className={`relative inline-flex overflow-hidden rounded-full p-[1.5px] mb-8 shadow-[0_0_20px_rgba(255,255,255,0.05)] transform transition-all duration-1000 ease-out ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          <span className="absolute inset-[-1000%] animate-[spin_4s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,transparent_0%,transparent_40%,#ffffff_50%,transparent_50%,transparent_90%,#ffffff_100%)] blur-[3px]" />
-          <span className="relative flex items-center justify-center px-6 py-2 rounded-full border border-white/5 bg-black/60 backdrop-blur-xl text-white text-[10px] sm:text-xs font-bold uppercase tracking-[0.4em]">
-            Welcome to {shopName}
-          </span>
-        </div>
+        <ScrollReveal delay={0}>
+          <div className="relative inline-flex overflow-hidden rounded-full p-[1.5px] mb-8 shadow-[0_0_20px_rgba(255,255,255,0.05)]">
+            <span className="absolute inset-[-1000%] animate-[spin_4s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,transparent_0%,transparent_40%,#ffffff_50%,transparent_50%,transparent_90%,#ffffff_100%)] blur-[3px]" />
+            <span className="relative flex items-center justify-center px-6 py-2 rounded-full border border-white/5 bg-black/60 backdrop-blur-xl text-white text-[10px] sm:text-xs font-bold uppercase tracking-[0.4em]">
+              Welcome to {shopName}
+            </span>
+          </div>
+        </ScrollReveal>
         
         {/* Premium Typography: Dynamic Formatting */}
-        <h1 className={`text-5xl md:text-7xl lg:text-8xl font-black text-white uppercase tracking-tighter leading-[1.1] mb-6 transform transition-all duration-1000 delay-300 ease-out ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          {formatPremiumTitle(heroData.title)}
-        </h1>
+        <ScrollReveal delay={150}>
+          <h1 className="text-5xl md:text-7xl lg:text-8xl font-black text-white uppercase tracking-tighter leading-[1.1] mb-6">
+            {formatPremiumTitle(heroData.title)}
+          </h1>
+        </ScrollReveal>
         
-        <p className={`text-base md:text-lg text-white/80 max-w-2xl mx-auto font-light leading-relaxed mb-12 tracking-wide transform transition-all duration-1000 delay-500 ease-out ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          {heroData.subtitle}
-        </p>
+        <ScrollReveal delay={300}>
+          <p className="text-base md:text-lg text-white/80 max-w-2xl mx-auto font-light leading-relaxed mb-12 tracking-wide">
+            {heroData.subtitle}
+          </p>
+        </ScrollReveal>
 
         {/* Premium Buttons */}
-        <div className={`flex flex-col sm:flex-row items-center gap-6 w-full sm:w-auto mt-2 transform transition-all duration-1000 delay-700 ease-out ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          
-          {/* Button 1: Dynamic Contact/Appointment Action */}
-          <a href={heroActions.primaryBtn.url} className="group relative flex items-center gap-3 px-8 py-4 bg-white text-black font-bold uppercase tracking-[0.2em] text-sm hover:bg-transparent hover:text-white active:scale-95 active:bg-transparent active:text-white border border-white transition-all duration-300 cursor-pointer">
-            <Calendar size={18} className="transition-colors duration-300" />
-            <span>{heroActions.primaryBtn.text}</span>
-          </a>
-          
-          {/* Button 2: Explore Services Anchor */}
-          <a href={heroActions.secondaryBtn.url} className="group flex items-center gap-4 px-8 py-4 bg-transparent text-white/80 hover:text-white active:text-white active:scale-95 active:border-white active:bg-white/10 font-bold uppercase tracking-[0.2em] text-sm border border-white/10 hover:border-white hover:bg-white/5 hover:shadow-[0_0_15px_rgba(255,255,255,0.4)] transition-all duration-300 cursor-pointer">
-            <span className="transition-all duration-300 group-hover:scale-110 origin-left">{heroActions.secondaryBtn.text}</span>
-            <div className="relative flex items-center justify-center w-8 h-8 rounded-full border border-white/30 group-hover:border-white group-hover:shadow-[0_0_8px_rgba(255,255,255,0.5)] transition-all duration-300">
-              <ChevronRight size={16} className="text-white/70 group-hover:text-white group-hover:translate-x-0.5 transition-all duration-300" />
-            </div>
-          </a>
-          
-        </div>
+        <ScrollReveal delay={450}>
+          <div className="flex flex-col sm:flex-row items-center gap-6 w-full sm:w-auto mt-2">
+            
+            {/* Button 1: Dynamic Contact/Appointment Action */}
+            <a 
+              href={heroActions.primaryBtn.url} 
+              target={heroActions.primaryBtn.targetMode === '_blank' ? '_blank' : '_self'}
+              className="group relative flex items-center gap-3 px-8 py-4 bg-white text-black font-bold uppercase tracking-[0.2em] text-sm hover:bg-transparent hover:text-white active:scale-95 active:bg-transparent active:text-white border border-white transition-all duration-300 cursor-pointer"
+            >
+              <Calendar size={18} className="transition-colors duration-300" />
+              <span>{heroActions.primaryBtn.text}</span>
+            </a>
+            
+            {/* Button 2: Explore Services Anchor */}
+            <a 
+              href={heroActions.secondaryBtn.url} 
+              target={heroActions.secondaryBtn.targetMode === '_blank' ? '_blank' : '_self'}
+              className="group flex items-center gap-4 px-8 py-4 bg-transparent text-white/80 hover:text-white active:text-white active:scale-95 active:border-white active:bg-white/10 font-bold uppercase tracking-[0.2em] text-sm border border-white/10 hover:border-white hover:bg-white/5 hover:shadow-[0_0_15px_rgba(255,255,255,0.4)] transition-all duration-300 cursor-pointer"
+            >
+              <span className="transition-all duration-300 group-hover:scale-110 origin-left">{heroActions.secondaryBtn.text}</span>
+              <div className="relative flex items-center justify-center w-8 h-8 rounded-full border border-white/30 group-hover:border-white group-hover:shadow-[0_0_8px_rgba(255,255,255,0.5)] transition-all duration-300">
+                <ChevronRight size={16} className="text-white/70 group-hover:text-white group-hover:translate-x-0.5 transition-all duration-300" />
+              </div>
+            </a>
+            
+          </div>
+        </ScrollReveal>
 
       </div>
 
       {/* Bottom Info Bar */}
-      <div className="absolute bottom-0 w-full z-40 border-t border-white/10 bg-black/20 backdrop-blur-lg hidden md:block">
-        <div className="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center text-white/90 text-sm font-medium">
-          <div className="flex items-center gap-3">
-            <MapPin size={18} className="text-white/70 shrink-0" />
-            <span className="uppercase tracking-[0.2em] text-[11px] font-bold truncate max-w-[250px] lg:max-w-[400px]">
-              {contactData.address}
-            </span>
+      <div className="absolute bottom-0 w-full z-40 hidden md:block">
+        <ScrollReveal delay={600}>
+          <div className="border-t border-white/10 bg-black/20 backdrop-blur-lg w-full">
+            <div className="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center text-white/90 text-sm font-medium">
+              <div className="flex items-center gap-3">
+                <MapPin size={18} className="text-white/70 shrink-0" />
+                <span className="uppercase tracking-[0.2em] text-[11px] font-bold truncate max-w-[250px] lg:max-w-[400px]">
+                  {contactData.address}
+                </span>
+              </div>
+              <div className="flex items-center gap-3 shrink-0">
+                <Clock size={18} className="text-white/70" />
+                <span className={`uppercase tracking-[0.2em] text-[11px] font-bold ${todayHours === "Closed Today" ? 'text-red-400' : ''}`}>
+                  {todayHours}
+                </span>
+              </div>
+            </div>
           </div>
-          <div className="flex items-center gap-3 shrink-0">
-            <Clock size={18} className="text-white/70" />
-            <span className={`uppercase tracking-[0.2em] text-[11px] font-bold ${todayHours === "Closed Today" ? 'text-red-400' : ''}`}>
-              {todayHours}
-            </span>
-          </div>
-        </div>
+        </ScrollReveal>
       </div>
       
       {/* Slide Indicators */}
-      <div className="absolute bottom-8 md:bottom-28 z-40 flex gap-3 justify-center w-full">
-        {heroImages.map((_, idx) => (
-          <button
-            key={idx}
-            onClick={() => handleDotClick(idx)}
-            className={`transition-all duration-500 rounded-full ${
-              idx === currentSlide ? "w-10 h-1.5 bg-white shadow-[0_0_10px_rgba(255,255,255,0.8)]" : "w-1.5 h-1.5 bg-white/30 hover:bg-white/60"
-            }`}
-            aria-label={`Go to slide ${idx + 1}`}
-          />
-        ))}
+      <div className="absolute bottom-8 md:bottom-28 z-40 w-full">
+        <ScrollReveal delay={600}>
+          <div className="flex gap-3 justify-center w-full">
+            {heroImages.map((_, idx) => (
+              <button
+                key={idx}
+                onClick={() => handleDotClick(idx)}
+                className={`transition-all duration-500 rounded-full ${
+                  idx === currentSlide ? "w-10 h-1.5 bg-white shadow-[0_0_10px_rgba(255,255,255,0.8)]" : "w-1.5 h-1.5 bg-white/30 hover:bg-white/60"
+                }`}
+                aria-label={`Go to slide ${idx + 1}`}
+              />
+            ))}
+          </div>
+        </ScrollReveal>
       </div>
 
     </div>

@@ -33,12 +33,23 @@ export const WidgetSchema = {
   },
   Navbar: {
     buttons: [
+      { id: "homeBtn", label: "Home" },
+      { id: "aboutBtn", label: "About" },
+      { id: "ServicesBtn", label: "Services" },
+      { id: "TeamBtn", label: "Team" },
+      { id: "GalleryBtn", label: "Gallery" },
+      { id: "PricingBtn", label: "Pricing" },
+      { id: "ReviewsBtn", label: "Reviews" },
+      { id: "ContactBtn", label: "Contact" },
       { id: "bookBtn", label: "Book" }
     ]
   },
   Footer: {
     buttons: [
-      { id: "bookBtn", label: "Book Now" }
+      { id: "ServicesBtn", label: "Services" },
+      { id: "GalleryBtn", label: "Gallery" },
+      { id: "PricingBtn", label: "Pricing" },
+      { id: "bookBtn", label: "Book" }
     ]
   }
 };

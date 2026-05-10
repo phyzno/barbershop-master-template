@@ -5,14 +5,7 @@ import { X, Maximize2, Loader2, Image as ImageIcon, ChevronLeft, ChevronRight } 
 // Import initialized db from central firebase config
 import { collection, doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-
-// Fallback Data if the shop has no gallery items yet
-const defaultGalleryItems = [
-  { id: 'def-g1', url: "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=600", title: "Precision Fade", category: "Hair Cuts", priority: 1, aspect: "aspect-square" },
-  { id: 'def-g2', url: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=600", title: "Classic Shave", category: "Beard Styles", priority: 2, aspect: "aspect-square" },
-  { id: 'def-g3', url: "https://images.unsplash.com/photo-1599351431247-f13294764782?q=80&w=600", title: "Modern Styling", category: "Hair Cuts", priority: 3, aspect: "aspect-square" },
-  { id: 'def-g4', url: "https://images.unsplash.com/photo-1622286342621-4bd786c2447c?q=80&w=600", title: "Beard Sculpting", category: "Beard Styles", priority: 4, aspect: "aspect-square" }
-];
+import ScrollReveal from '@/app/[shopId]/components/core/ScrollReveal';
 
 export default function Gallery({ shopId }) {
   const [galleryItems, setGalleryItems] = useState([]);
@@ -43,12 +36,10 @@ export default function Gallery({ shopId }) {
     const unsubGallery = onSnapshot(galleryRef, (snapshot) => {
       const data = snapshot.docs.map(doc => ({ id: doc.id, priority: 999, ...doc.data() }));
       
-      if (data.length > 0) {
-        data.sort((a, b) => a.priority - b.priority);
-        setGalleryItems(data);
-      } else {
-        setGalleryItems(defaultGalleryItems);
-      }
+      // ডাটা সর্ট করে সরাসরি সেভ করা হচ্ছে
+      data.sort((a, b) => a.priority - b.priority);
+      setGalleryItems(data);
+      
       setLoading(false);
     }, (error) => {
       console.error("Gallery Fetch Error:", error);
@@ -179,7 +170,7 @@ export default function Gallery({ shopId }) {
   return (
     <section id="gallery" className="py-24 bg-[#F4F4F4] text-[#1A1917] relative">
       
-      {/* Background Curvy Shape with Gradient */}
+      {/* Background Curvy Shape with Gradient (অপরিবর্তিত) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
          <svg className="absolute w-full h-full opacity-40" preserveAspectRatio="none" viewBox="0 0 1440 800" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M0,150 C300,450 700,-50 1440,250 L1440,800 C1000,500 400,900 0,700 Z" fill="url(#curve_gradient)"/>
@@ -195,15 +186,15 @@ export default function Gallery({ shopId }) {
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative">
         
         <div className="flex flex-col md:flex-row md:justify-between items-start md:items-end mb-16 gap-8">
-          <div className="shrink-0">
+          <ScrollReveal delay={0} className="shrink-0">
             <h2 className="text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-tight leading-[1.1] text-[#1A1917]">
               The <br className="hidden md:block" />
               <span className="font-serif italic font-light text-[#73634B] capitalize">Lookbook</span>
             </h2>
-          </div>
+          </ScrollReveal>
           
           {!loading && galleryItems.length > 0 && (
-            <div className="flex flex-wrap items-center justify-start md:justify-end gap-y-4 gap-x-3 md:gap-x-6 w-full md:w-auto">
+            <ScrollReveal delay={150} className="flex flex-wrap items-center justify-start md:justify-end gap-y-4 gap-x-3 md:gap-x-6 w-full md:w-auto">
               {categories.map((cat, index) => (
                 <React.Fragment key={cat}>
                   <button
@@ -216,36 +207,38 @@ export default function Gallery({ shopId }) {
                   {index < categories.length - 1 && <span className="text-[#1A1917]/20 font-light">|</span>}
                 </React.Fragment>
               ))}
-            </div>
+            </ScrollReveal>
           )}
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-32">
+          <ScrollReveal delay={200} className="flex flex-col items-center justify-center py-32">
             <Loader2 size={40} className="animate-spin text-[#9C8465] mb-4" />
             <span className="text-xs font-black uppercase tracking-widest text-[#1A1917]/40">Loading Lookbook...</span>
-          </div>
+          </ScrollReveal>
         ) : galleryItems.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-32 bg-white/50 border-4 border-dashed border-[#1A1917]/10 rounded-xl">
+          <ScrollReveal delay={200} className="flex flex-col items-center justify-center py-32 bg-white/50 border-4 border-dashed border-[#1A1917]/10 rounded-xl">
              <ImageIcon size={48} className="text-[#1A1917]/20 mb-4" />
              <h3 className="text-lg font-black uppercase tracking-widest text-[#1A1917]/40 mb-2">Gallery is currently empty</h3>
              <p className="text-sm font-medium text-[#1A1917]/40 italic text-center max-w-sm">Our latest cuts and styling works will be showcased here soon.</p>
-          </div>
+          </ScrollReveal>
         ) : (
           <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
             {filteredItems.map((item, index) => (
-              <div 
-                key={item.id} 
-                tabIndex="0"
-                className={`relative flex-shrink-0 w-[calc(50%-0.5rem)] md:w-[calc(33.333%-1rem)] lg:w-[calc(25%-1.125rem)] group cursor-pointer animate-in fade-in zoom-in duration-500 outline-none ${item.aspect || 'aspect-square'}`}
-                onClick={() => {
-                  setScale(1);
-                  setSelectedImageIndex(index);
-                }}
+              <ScrollReveal
+                key={item.id}
+                delay={(index % 4) * 100} // ডাইনামিক ক্যাসকেডিং ডিলে (০, ১০০, ২০০, ৩০০)
+                className={`relative flex-shrink-0 w-[calc(50%-0.5rem)] md:w-[calc(33.333%-1rem)] lg:w-[calc(25%-1.125rem)] group cursor-pointer outline-none ${item.aspect || 'aspect-square'}`}
               >
                 {/* Unique Frame Design */}
-                <div className="relative w-full h-full p-2.5 bg-white border border-[#1A1917]/10 shadow-[5px_5px_0_0_#9C8465] transition-all duration-300 group-hover:shadow-[8px_8px_0_0_#1A1917] group-hover:-translate-y-1 group-focus:shadow-[8px_8px_0_0_#1A1917] group-focus:-translate-y-1">
-                  
+                <div 
+                  tabIndex="0"
+                  onClick={() => {
+                    setScale(1);
+                    setSelectedImageIndex(index);
+                  }}
+                  className="relative w-full h-full p-2.5 bg-white border border-[#1A1917]/10 shadow-[5px_5px_0_0_#9C8465] transition-all duration-300 group-hover:shadow-[8px_8px_0_0_#1A1917] group-hover:-translate-y-1 group-focus:shadow-[8px_8px_0_0_#1A1917] group-focus:-translate-y-1"
+                >
                   {/* Corner Accents */}
                   <div className="absolute top-0 left-0 w-3 h-3 border-t-[2.5px] border-l-[2.5px] border-[#1A1917]" />
                   <div className="absolute top-0 right-0 w-3 h-3 border-t-[2.5px] border-r-[2.5px] border-[#1A1917]" />
@@ -255,7 +248,7 @@ export default function Gallery({ shopId }) {
                   {/* Image Container */}
                   <div className="relative w-full h-full overflow-hidden bg-[#E2E4E5]">
                     <img 
-                      src={item.image} 
+                      src={item.image || item.url} // Fixed to support both item.image / item.url
                       alt={item.title} 
                       className="w-full h-full object-cover transition-all duration-700 group-hover:scale-105 group-focus:scale-105"
                       loading="lazy"
@@ -269,12 +262,12 @@ export default function Gallery({ shopId }) {
                     </div>
                   </div>
                 </div>
-              </div>
+              </ScrollReveal>
             ))}
           </div>
         )}
 
-        {/* Full Image View (Lightbox) */}
+        {/* Full Image View (Lightbox) - অপরিবর্তিত রাখা হয়েছে, এতে অ্যানিমেশন লাগবে না */}
         {selectedImageIndex !== null && (
           <div 
             className="fixed inset-0 z-[9999] bg-[#1A1917]/98 flex items-center justify-center animate-in fade-in duration-300 backdrop-blur-md touch-none"
@@ -341,6 +334,7 @@ export default function Gallery({ shopId }) {
 
         {/* Dynamic Instagram CTA */}
         <div className="mt-16 md:mt-24 flex justify-center px-4">
+          <ScrollReveal delay={200}>
             <a 
               href={instagramLink !== "#" ? instagramLink : undefined} 
               target="_blank"
@@ -363,6 +357,7 @@ export default function Gallery({ shopId }) {
                 </svg>
                 <span className="whitespace-nowrap">Follow Our Instagram</span>
             </a>
+          </ScrollReveal>
         </div>
 
       </div>
