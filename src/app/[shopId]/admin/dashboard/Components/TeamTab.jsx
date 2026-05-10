@@ -44,6 +44,7 @@ export default function TeamTab({ shopId, showStatus }) {
     name: '', 
     role: '', 
     instagram: '',
+    reserveLink: '',
     priority: ''
   });
 
@@ -142,6 +143,7 @@ export default function TeamTab({ shopId, showStatus }) {
       name: '',
       role: '',
       instagram: '',
+      reserveLink: '',
       priority: sortedMembers.length + 1
     });
     setImageFile(null);
@@ -156,6 +158,7 @@ export default function TeamTab({ shopId, showStatus }) {
       name: item.name || '',
       role: item.role || '',
       instagram: item.socials?.instagram !== "#" ? item.socials?.instagram : '',
+      reserveLink: item.reserveLink || '',
       priority: item.priority || ''
     });
     setImagePreview(item.image || null);
@@ -229,6 +232,7 @@ export default function TeamTab({ shopId, showStatus }) {
           image: finalImageUrl || '',
           imgPublicId: finalPublicId || null,
           priority: insertIndex,
+          reserveLink: formData.reserveLink || "",
           socials: { 
             instagram: formData.instagram || "#" 
           }
@@ -245,6 +249,7 @@ export default function TeamTab({ shopId, showStatus }) {
           image: finalImageUrl || '',
           imgPublicId: finalPublicId || null,
           priority: insertIndex,
+          reserveLink: formData.reserveLink || "",
           socials: { 
             instagram: formData.instagram || "#" 
           },
@@ -540,6 +545,17 @@ export default function TeamTab({ shopId, showStatus }) {
                       placeholder="https://instagram.com/username" 
                       value={formData.instagram} 
                       onChange={e => setFormData({...formData, instagram: e.target.value})} 
+                      className="w-full border-b-2 border-gray-200 py-2 outline-none focus:border-[#9C8465] font-medium text-sm text-[#1A1917] transition-colors bg-transparent" 
+                    />
+                  </div>
+                  <div className="space-y-2 md:col-span-2">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-[#9C8465] flex items-center gap-2">
+                      <LinkIcon size={12} /> Booking Link (Optional)
+                    </label>
+                    <input 
+                      placeholder="https://example.com/book-appointment" 
+                      value={formData.reserveLink} 
+                      onChange={e => setFormData({...formData, reserveLink: e.target.value})} 
                       className="w-full border-b-2 border-gray-200 py-2 outline-none focus:border-[#9C8465] font-medium text-sm text-[#1A1917] transition-colors bg-transparent" 
                     />
                   </div>

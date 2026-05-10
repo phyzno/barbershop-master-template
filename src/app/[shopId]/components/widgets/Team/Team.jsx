@@ -50,9 +50,11 @@ export default function Team({ shopId }) {
     const teamRef = collection(db, 'shops', shopId, 'team');
     const unsubscribe = onSnapshot(teamRef, (snapshot) => {
       const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      
-      // সরাসরি ডাটা সেট করা হচ্ছে (ডাটা না থাকলে এটি নিজে থেকেই ফাঁকা অ্যারে[] হবে)
-      setTeamData(data);
+
+      // Priority বা Idx অনুযায়ী ছোট থেকে বড় (Ascending) ক্রমে সাজানো হচ্ছে
+      const sortedData = data.sort((a, b) => (a.priority || 999) - (b.priority || 999));
+
+      setTeamData(sortedData);
       setLoading(false);
       
     }, (error) => {
@@ -249,13 +251,20 @@ export default function Team({ shopId }) {
                               ${isActive ? 'bg-[#9C8465]' : 'bg-[#9C8465]/40'}
                             `}></div>
 
-                            {/* Reserve Button */}
-                            <button 
-                              className="backdrop-blur-xl bg-white/10 text-[#F4F4F4] px-4 py-2 md:px-2 md:py-1.5 lg:px-5 lg:py-2.5 text-[8px] md:text-[7px] lg:text-[9px] font-black uppercase tracking-widest border border-white/20 transition-all hover:bg-[#9C8465] hover:border-[#9C8465] active:bg-[#9C8465] active:border-[#9C8465] active:scale-95 flex items-center gap-2 md:gap-1 lg:gap-2 rounded-full shadow-lg cursor-pointer"
+                            {/* Reserve Link Button */}
+                            <a 
+                              href={member.reserveLink && member.reserveLink !== "#" ? member.reserveLink : undefined} 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if(!member.reserveLink || member.reserveLink === "#") e.preventDefault();
+                              }}
+                              target={member.reserveLink && member.reserveLink !== "#" ? "_blank" : undefined}
+                              rel="noreferrer"
+                              className={`backdrop-blur-xl bg-white/10 text-[#F4F4F4] px-4 py-2 md:px-2 md:py-1.5 lg:px-5 lg:py-2.5 text-[8px] md:text-[7px] lg:text-[9px] font-black uppercase tracking-widest border border-white/20 transition-all active:scale-95 flex items-center gap-2 md:gap-1 lg:gap-2 rounded-full shadow-lg ${member.reserveLink && member.reserveLink !== "#" ? "hover:bg-[#9C8465] hover:border-[#9C8465] active:bg-[#9C8465] active:border-[#9C8465] cursor-pointer" : "opacity-50 cursor-not-allowed"}`}
                             >
                               <CalendarIcon />
                               <span>Reserve</span>
-                            </button>
+                            </a>
                           </div>
 
                         </div>

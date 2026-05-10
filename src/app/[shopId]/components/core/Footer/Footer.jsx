@@ -474,7 +474,7 @@ export default function Footer({ shopId, pageSlug = 'home' }) {
           {/* Bottom Credits */}
           <ScrollReveal delay={400} className="relative border-t border-white/5 pt-12 flex flex-col md:flex-row items-center justify-between gap-6 w-full">
             <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-white/20 text-center md:text-left hover:text-white/40 transition-colors cursor-default z-10">
-              © {new Date().getFullYear()} Crafted by Master Barbers. All Rights Reserved.
+              © {new Date().getFullYear()} Crafted by Master Barbers from PHYZNO. All Rights Reserved.
             </p>
             <div className="flex gap-8 text-[10px] font-bold uppercase tracking-widest text-white/20 z-10">
               <a href="#" className="hover:text-[#9C8465] active:scale-95 active:text-white transition-all duration-300 inline-block">Privacy</a>

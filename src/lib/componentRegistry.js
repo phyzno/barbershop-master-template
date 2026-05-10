@@ -10,7 +10,7 @@ export const WidgetMap = {
   LogoV2: dynamic(() => import('@/app/[shopId]/components/core/Logo/LogoV2')),
   
   Hero: dynamic(() => import('@/app/[shopId]/components/widgets/Hero/Hero')),
-  HeroSuggarDaddy: dynamic(() => import('@/app/[shopId]/components/widgets/Hero/HeroSuggarDaddy')),
+  HeroSuggarDaddy: dynamic(() => import('@/app/[shopId]/components/others/suggardaddy/HeroSuggarDaddy')),
   About: dynamic(() => import('@/app/[shopId]/components/widgets/About/About')),
   Service: dynamic(() => import('@/app/[shopId]/components/widgets/Service/Service')),
   Gallery: dynamic(() => import('@/app/[shopId]/components/widgets/Gallery/Gallery')),
@@ -18,6 +18,11 @@ export const WidgetMap = {
   Pricing: dynamic(() => import('@/app/[shopId]/components/widgets/Pricing/Pricing')),
   Review: dynamic(() => import('@/app/[shopId]/components/widgets/Review/Review')),
   Team: dynamic(() => import('@/app/[shopId]/components/widgets/Team/Team')),
+  ExchequerWidget: dynamic(() => import('@/app/[shopId]/components/others/suggardaddy/ExchequerWidget')),
+  BlackrockWidget: dynamic(() => import('@/app/[shopId]/components/others/suggardaddy/BlackrockWidget')),
+  GlasthuleWidget: dynamic(() => import('@/app/[shopId]/components/others/suggardaddy/GlasthuleWidget')),
+  NavbarSuggar: dynamic(() => import('@/app/[shopId]/components/others/suggardaddy/NavbarSuggar')),
+  FooterSuggar: dynamic(() => import('@/app/[shopId]/components/others/suggardaddy/FooterSuggar')),
 };
 
 export const WidgetSchema = {
