@@ -85,14 +85,14 @@ export default function Navbar({ shopId, pageSlug = 'home' }) {
           
           // ৪. WidgetSchema অনুযায়ী সব বাটন ডায়নামিক করা
           const defaultLinks = [
-            { id: "homeBtn", defaultName: "Home", defaultHref: "/sugar-daddy/#" },
-            { id: "aboutBtn", defaultName: "About", defaultHref: "/sugar-daddy/#about" },
-            { id: "ServicesBtn", defaultName: "Services", defaultHref: "/sugar-daddy/#services" },
-            { id: "TeamBtn", defaultName: "Team", defaultHref: "/sugar-daddy/#team" },
-            { id: "GalleryBtn", defaultName: "Gallery", defaultHref: "/sugar-daddy/#gallery" },
-            { id: "PricingBtn", defaultName: "Pricing", defaultHref: "/sugar-daddy/#pricing" },
-            { id: "ReviewsBtn", defaultName: "Reviews", defaultHref: "/sugar-daddy/#reviews" },
-            { id: "ContactBtn", defaultName: "Contact", defaultHref: "/sugar-daddy/#contact" },
+            { id: "homeBtn", defaultName: "Home", defaultHref: `/${shopId}/#` },
+            { id: "aboutBtn", defaultName: "About", defaultHref: `/${shopId}/#about` },
+            { id: "ServicesBtn", defaultName: "Services", defaultHref: `/${shopId}/#services` },
+            { id: "TeamBtn", defaultName: "Team", defaultHref: `/${shopId}/#team` },
+            { id: "GalleryBtn", defaultName: "Gallery", defaultHref: `/${shopId}/#gallery` },
+            { id: "PricingBtn", defaultName: "Pricing", defaultHref: `/${shopId}/#pricing` },
+            { id: "ReviewsBtn", defaultName: "Reviews", defaultHref: `/${shopId}/#reviews` },
+            { id: "ContactBtn", defaultName: "Contact", defaultHref: `/${shopId}/#contact` },
           ];
 
           const generatedLinks = defaultLinks.map(link => {
@@ -139,13 +139,41 @@ export default function Navbar({ shopId, pageSlug = 'home' }) {
     }
   };
 
-  // স্মার্ট রাউটিং লজিক: অন্য পেজ থেকে সেকশন লিঙ্কগুলোতে ক্লিক করলে হোম পেজে রিডাইরেক্ট করবে
+  // স্মার্ট রাউটিং লজিক: রিলোড প্রিভেনশন এবং স্মুথ স্ক্রলিং
   const getNavHref = (href) => {
     if (!href) return '#';
-    if (pageSlug !== 'home' && href.startsWith('#')) {
-      return href === '#' ? '/' : `/${href}`;
+    
+    // চেক করা হচ্ছে এটি হোম পেজের সেকশন লিঙ্ক কি না
+    const hasHash = href.includes('#');
+    const hashIndex = href.indexOf('#');
+    const hash = hasHash ? href.substring(hashIndex) : '';
+    const isHomeSectionLink = href.startsWith('#') || href.includes(`/${shopId}/#`) || href === `/${shopId}`;
+
+    if (pageSlug === 'home') {
+      // হোম পেজে থাকলে পুরো URL থেকে শুধু `#hash` অংশটুকু রিটার্ন করবে, যেন রিলোড না হয়
+      if (hasHash && isHomeSectionLink) {
+        return hash || '#';
+      }
+      return href; 
+    } else {
+      // অন্য পেজে থাকলে ফুল পাথ রিটার্ন করবে, যেন হোম পেজে ব্যাক করে
+      if (href.startsWith('#')) {
+        return `/${shopId}${href === '#' ? '' : href}`;
+      }
+      return href;
     }
-    return href;
+  };
+
+  // লোগো ক্লিক হ্যান্ডলার
+  const handleLogoClick = (e) => {
+    e.preventDefault(); 
+    if (pageSlug === 'home') {
+      // হোম পেজে থাকলে স্মুথলি একদম উপরে চলে যাবে
+      window.scrollTo({ top: 0, behavior: 'smooth' }); 
+    } else {
+      // অন্য পেজে থাকলে সরাসরি হোম পেজে রিডাইরেক্ট করবে
+      window.location.href = `/${shopId}`; 
+    }
   };
 
   return (
@@ -158,12 +186,19 @@ export default function Navbar({ shopId, pageSlug = 'home' }) {
       >
         <div className="max-w-7xl mx-auto px-4 md:px-6 xl:px-12 flex items-center justify-between relative">
 
-          {/* DYNAMIC LOGO RENDERER */}
-          <ActiveLogo 
-            isScrolled={isSolidNavbar} 
-            shopName={shopName} 
-            logoImage={logoComponent === 'LogoText' ? null : logoImage} 
-          />
+          {/* DYNAMIC LOGO RENDERER WITH LINK */}
+          <div 
+            onClick={handleLogoClick} 
+            className="cursor-pointer shrink-0 inline-block" 
+            role="button"
+            aria-label="Go to Home"
+          >
+            <ActiveLogo 
+              isScrolled={isSolidNavbar} 
+              shopName={shopName} 
+              logoImage={logoComponent === 'LogoText' ? null : logoImage} 
+            />
+          </div>
 
           {/* Desktop Navigation Menu */}
           <div className="hidden lg:flex flex-1 justify-center items-center px-4">

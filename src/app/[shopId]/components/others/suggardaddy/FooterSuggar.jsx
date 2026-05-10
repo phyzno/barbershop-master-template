@@ -232,9 +232,9 @@ export default function Footer({ shopId, pageSlug = 'home' }) {
           
           // ৪. Footer-এর ৩টি কুয়িক লিংক ডায়নামিক করা (স্কিমা অনুযায়ী)
           const defaultLinks = [
-            { id: "ServicesBtn", defaultName: "Services", defaultHref: "#services" },
-            { id: "GalleryBtn", defaultName: "Gallery", defaultHref: "#gallery" },
-            { id: "PricingBtn", defaultName: "Pricing", defaultHref: "#pricing" },
+            { id: "ServicesBtn", defaultName: "Services", defaultHref: `/${shopId}/#services` },
+            { id: "GalleryBtn", defaultName: "Gallery", defaultHref: `/${shopId}/#gallery` },
+            { id: "PricingBtn", defaultName: "Pricing", defaultHref: `/${shopId}/#pricing` },
           ];
 
           const generatedLinks = defaultLinks.map(link => {
@@ -266,6 +266,43 @@ export default function Footer({ shopId, pageSlug = 'home' }) {
   }, [shopId, pageSlug]);
 
   const ActiveLogo = WidgetMap[settings.logoComponent] || WidgetMap['Logo'];
+
+  // স্মার্ট রাউটিং লজিক: রিলোড প্রিভেনশন এবং স্মুথ স্ক্রলিং
+  const getNavHref = (href) => {
+    if (!href) return '#';
+    
+    // চেক করা হচ্ছে এটি হোম পেজের সেকশন লিঙ্ক কি না
+    const hasHash = href.includes('#');
+    const hashIndex = href.indexOf('#');
+    const hash = hasHash ? href.substring(hashIndex) : '';
+    const isHomeSectionLink = href.startsWith('#') || href.includes(`/${shopId}/#`) || href === `/${shopId}`;
+
+    if (pageSlug === 'home') {
+      // হোম পেজে থাকলে পুরো URL থেকে শুধু `#hash` অংশটুকু রিটার্ন করবে, যেন রিলোড না হয়
+      if (hasHash && isHomeSectionLink) {
+        return hash || '#';
+      }
+      return href; 
+    } else {
+      // অন্য পেজে থাকলে ফুল পাথ রিটার্ন করবে, যেন হোম পেজে ব্যাক করে
+      if (href.startsWith('#')) {
+        return `/${shopId}${href === '#' ? '' : href}`;
+      }
+      return href;
+    }
+  };
+
+  // লোগো ক্লিক হ্যান্ডলার
+  const handleLogoClick = (e) => {
+    e.preventDefault(); 
+    if (pageSlug === 'home') {
+      // হোম পেজে থাকলে স্মুথলি একদম উপরে চলে যাবে
+      window.scrollTo({ top: 0, behavior: 'smooth' }); 
+    } else {
+      // অন্য পেজে থাকলে সরাসরি হোম পেজে রিডাইরেক্ট করবে
+      window.location.href = `/${shopId}`; 
+    }
+  };
 
   return (
     <>
@@ -323,17 +360,24 @@ export default function Footer({ shopId, pageSlug = 'home' }) {
             </ScrollReveal>
 
             <ScrollReveal delay={150} className="flex flex-col items-end text-right w-full lg:w-auto mt-4 lg:mt-0">
-              <ActiveLogo
-                shopName={settings.shopName}
-                logoImage={settings.logoComponent === 'LogoText' ? null : settings.logoImage}
-                iconBgClass="bg-[#9C8465]"
-                iconColorClass="text-white"
-                titleColorClass="text-white"
-                spanColorClass="text-[#9C8465] opacity-100"
-                iconSize={24} 
-                textSizeClass="text-2xl md:text-3xl lg:text-4xl" 
-                className="mb-4"
-              />
+              <div 
+                onClick={handleLogoClick} 
+                className="inline-block cursor-pointer" 
+                role="button"
+                aria-label="Go to Home"
+              >
+                <ActiveLogo
+                  shopName={settings.shopName}
+                  logoImage={settings.logoComponent === 'LogoText' ? null : settings.logoImage}
+                  iconBgClass="bg-[#9C8465]"
+                  iconColorClass="text-white"
+                  titleColorClass="text-white"
+                  spanColorClass="text-[#9C8465] opacity-100"
+                  iconSize={24} 
+                  textSizeClass="text-2xl md:text-3xl lg:text-4xl" 
+                  className="mb-4"
+                />
+              </div>
               <p className="text-white/40 text-xs font-bold uppercase tracking-[0.3em] max-w-[200px] leading-relaxed">
                 Elevating standards since {settings.establishedYear}.
               </p>
@@ -349,7 +393,7 @@ export default function Footer({ shopId, pageSlug = 'home' }) {
                 {footerLinks.map((link) => (
                   <li key={link.name}>
                     <a 
-                      href={link.href} 
+                      href={getNavHref(link.href)} 
                       target={link.targetMode === '_blank' ? '_blank' : '_self'}
                       className="group relative text-sm font-bold uppercase tracking-widest text-white/50 hover:text-white active:text-[#9C8465] active:scale-95 hover:translate-x-2 transition-all duration-300 inline-block pb-1 origin-left"
                     >
