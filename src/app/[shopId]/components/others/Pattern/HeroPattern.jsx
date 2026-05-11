@@ -10,9 +10,11 @@ import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase'; 
 
 const heroImages = [
-  "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=2074&auto=format&fit=crop", 
+  "https://res.cloudinary.com/djr5ztmep/image/upload/v1778515586/9cd83724-1703-4e49-ade5-a9e7e24b4b69.png", 
   "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=2000&auto=format&fit=crop", 
-  "https://images.unsplash.com/photo-1599351431247-f13294764782?q=80&w=2000&auto=format&fit=crop"  
+  "https://res.cloudinary.com/djr5ztmep/image/upload/v1778516022/c9cc5a97-9ac6-4a42-a5fd-3882a73fca1f.png",
+  "https://res.cloudinary.com/djr5ztmep/image/upload/v1778516463/63324e2d-2076-4fd5-873c-b2a4558fe795.png",
+  "https://res.cloudinary.com/djr5ztmep/image/upload/v1778516668/7d8a52d8-76e9-4366-a306-e2e5e44cd392.png"  
 ];
 
 const Hero = ({ shopId, pageSlug = 'home' }) => {
