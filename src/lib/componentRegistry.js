@@ -24,6 +24,9 @@ export const WidgetMap = {
   GlasthuleWidget: dynamic(() => import('@/app/[shopId]/components/others/suggardaddy/GlasthuleWidget')),
   NavbarSuggar: dynamic(() => import('@/app/[shopId]/components/others/suggardaddy/NavbarSuggar')),
   FooterSuggar: dynamic(() => import('@/app/[shopId]/components/others/suggardaddy/FooterSuggar')),
+  FooterPattern: dynamic(() => import('@/app/[shopId]/components/others/Pattern/FooterPattern')),
+  HeroPattern: dynamic(() => import('@/app/[shopId]/components/others/Pattern/HeroPattern')),
+  NavbarPattern: dynamic(() => import('@/app/[shopId]/components/others/Pattern/NavbarPattern')),
 };
 
 export const WidgetSchema = {

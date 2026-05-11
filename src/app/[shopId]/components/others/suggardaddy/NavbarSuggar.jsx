@@ -1,13 +1,39 @@
 "use client";
 import React, { useState, useEffect } from 'react';
+import { MapPin, ChevronRight, X } from 'lucide-react';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase'; // Ensure this path is correct
 import { WidgetMap } from '@/lib/componentRegistry';
+
+// Updated Locations Data with Dual URLs
+const locationsData = [
+    {
+        name: "EXCHEQUER STREET",
+        address: "2 Exchequer St, Dublin 2",
+        bookingUrl: "https://phorest.com/book/salons/sugardaddy",
+        exploreUrl: "/sugar-daddy/exchequer-street" // Internal route slug
+    },
+    {
+        name: "FRASCATI CENTRE BLACKROCK",
+        address: "Frascati Shopping Centre, County Dublin",
+        bookingUrl: "https://phorest.com/book/salons/sugardaddyblackrock",
+        exploreUrl: "/sugar-daddy/blackrock" // Internal route slug
+    },
+    {
+        name: "GLASTHULE",
+        address: "2 Glasthule Terrace, Glasthule",
+        bookingUrl: "https://www.phorest.com/salon/Sugardaddyglasthule",
+        exploreUrl: "/sugar-daddy/glasthule" // Internal route slug
+    }
+];
 
 export default function Navbar({ shopId, pageSlug = 'home' }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [shopName, setShopName] = useState("Barber Shop");
+  
+  // Modal State: null means closed, 'book' means Quick Book, 'explore' means Explore Locations
+  const [modalType, setModalType] = useState(null);
   
   // ডায়নামিক লোগোর জন্য স্টেট
   const [logoComponent, setLogoComponent] = useState('Logo');
@@ -25,6 +51,18 @@ export default function Navbar({ shopId, pageSlug = 'home' }) {
     { name: 'Reviews', href: '#reviews', targetMode: '_self' },
     { name: "Contact", href: "#contact", targetMode: '_self' },
   ]);
+
+  // Global Modal Listener for Navbar/Footer triggering
+  useEffect(() => {
+      const handleOpenModal = (e) => {
+          // Defaults to 'book' if no detail type is provided
+          const type = e.detail?.type || 'book';
+          setModalType(type);
+      };
+      
+      window.addEventListener('openLocationModal', handleOpenModal);
+      return () => window.removeEventListener('openLocationModal', handleOpenModal);
+  }, []);
 
   // Handle scroll detection
   useEffect(() => {
@@ -287,6 +325,68 @@ export default function Navbar({ shopId, pageSlug = 'home' }) {
           </ul>
         </div>
       </nav>
+      {/* Responsive Premium Modal (Light Theme #F4F4F4) */}
+      {modalType !== null && (
+          <div className="fixed inset-0 z-[100] flex items-end md:items-center justify-center bg-black/60 backdrop-blur-sm transition-all duration-500">
+
+              {/* Backdrop click to close */}
+              <div className="absolute inset-0" onClick={() => setModalType(null)}></div>
+
+              {/* Modal Content Box */}
+              <div className={`relative w-full max-w-lg bg-[#F4F4F4] shadow-2xl p-6 md:p-10 
+      transition-transform duration-500 ease-out
+      h-[70vh] md:h-auto 
+      rounded-t-[2.5rem] md:rounded-[2rem] 
+      z-10`}>
+
+                  {/* Mobile Drag Handle Indicator */}
+                  <div className="w-12 h-1 bg-black/10 rounded-full mx-auto mb-6 md:hidden"></div>
+
+                  <button
+                      onClick={() => setModalType(null)}
+                      className="absolute top-6 right-6 text-black/40 hover:text-black transition-colors duration-300 hidden md:block cursor-pointer"
+                  >
+                      <X size={24} />
+                  </button>
+
+                  <h3 className="text-lg md:text-xl font-black text-black uppercase tracking-[0.2em] mb-8 text-center border-b border-black/5 pb-5">
+                      {modalType === 'book' ? 'Select Booking Location' : 'Explore Our Locations'}
+                  </h3>
+
+                  <div className="flex flex-col gap-3 overflow-y-auto max-h-[50vh] md:max-h-none pr-1">
+                      {locationsData.map((location, idx) => {
+                          // Dynamic URL and Target based on Modal Type
+                          const targetUrl = modalType === 'book' ? location.bookingUrl : location.exploreUrl;
+                          const targetMode = modalType === 'book' ? "_blank" : "_self";
+
+                          return (
+                              <a
+                                  key={idx}
+                                  href={targetUrl}
+                                  target={targetMode}
+                                  rel={targetMode === "_blank" ? "noopener noreferrer" : ""}
+                                  onClick={() => setModalType(null)} // Close modal on click
+                                  className="group flex items-center gap-4 p-4 border border-black/5 bg-white hover:bg-black transition-all duration-300 cursor-pointer shadow-sm rounded-2xl"
+                              >
+                                  <div className="flex items-center justify-center w-10 h-10 rounded-full border border-black/5 group-hover:border-white/20 bg-[#F4F4F4] group-hover:bg-white/10 shrink-0">
+                                      <MapPin size={18} className="text-black/60 group-hover:text-white transition-colors duration-300" />
+                                  </div>
+                                  <div className="flex flex-col gap-0.5">
+                                      <span className="text-black group-hover:text-white font-bold uppercase tracking-widest text-[11px] md:text-[12px]">
+                                          {location.name}
+                                      </span>
+                                      <span className="text-black/40 group-hover:text-white/60 text-[10px] md:text-[11px] font-medium tracking-wide">
+                                          {location.address}
+                                      </span>
+                                  </div>
+                                  <ChevronRight size={14} className="ml-auto text-black/20 group-hover:text-white/40 group-hover:translate-x-1 transition-all" />
+                              </a>
+                          );
+                      })}
+                  </div>
+              </div>
+          </div>
+      )}
     </>
   );
 }
