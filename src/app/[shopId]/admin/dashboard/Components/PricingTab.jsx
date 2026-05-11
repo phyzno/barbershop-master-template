@@ -10,6 +10,12 @@ export default function PricingTab({ shopId, showStatus }) {
   const [pricingItems, setPricingItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const triggerCacheClear = () => {
+    // আপনার revalidate API-এর secret টোকেনটি এখানে বসাবেন
+    fetch(`/api/revalidate?tag=shop-content-${shopId}&secret=your_super_secret_token_here`, { method: 'GET' })
+      .catch(err => console.error("Cache clear error:", err));
+  };
+
   const categories = ["Hair Cuts", "Beard & Shave", "Face & Skin", "Body & Spa", "Packages"];
   const [activeCategory, setActiveCategory] = useState(categories[0]);
 
@@ -165,6 +171,7 @@ export default function PricingTab({ shopId, showStatus }) {
           priority: insertIndex
         });
         showStatus('success', 'Pricing list updated successfully!');
+        triggerCacheClear();
       } else {
         const batch = writeBatch(db);
         const pricingRef = collection(db, 'shops', shopId, 'pricing');
@@ -190,6 +197,7 @@ export default function PricingTab({ shopId, showStatus }) {
 
         await batch.commit();
         showStatus('success', 'New item added succesfully!');
+        triggerCacheClear();
       }
       setActiveCategory(formData.category.trim());
       setIsModalOpen(false);
@@ -215,6 +223,7 @@ export default function PricingTab({ shopId, showStatus }) {
       batch.delete(itemRef);
       await batch.commit();
       showStatus('success', 'Item has been deleted!');
+      triggerCacheClear();
     } catch (e) {
       showStatus('error', 'Could not delete!');
     } finally {
@@ -241,6 +250,7 @@ export default function PricingTab({ shopId, showStatus }) {
       try {
         await batch.commit();
         showStatus('success', 'Order updated successfully!');
+        triggerCacheClear();
       } catch (error) {
         showStatus('error', 'Failed to save new order.');
       }

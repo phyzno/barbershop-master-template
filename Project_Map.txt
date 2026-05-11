@@ -18,6 +18,8 @@ C:\Projects\barbershop-project-template
 |__ src/
 |   |__ app/
 |   |   |__ [shopId]/
+|   |   |   |__ [[...slug]]/
+|   |   |   |   |__ page.jsx
 |   |   |   |__ admin/
 |   |   |   |   |__ dashboard/
 |   |   |   |   |   |__ Components/
@@ -73,7 +75,6 @@ C:\Projects\barbershop-project-template
 |   |   |   |   |   |   |__ Team.jsx
 |   |   |   |__ layout.js
 |   |   |   |__ not-found.js
-|   |   |   |__ page.jsx
 |   |   |__ api/
 |   |   |   |__ cloudinary/
 |   |   |   |   |__ route.js

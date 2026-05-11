@@ -18,6 +18,12 @@ export default function GalleryTab({ shopId, showStatus }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const triggerCacheClear = () => {
+    // আপনার revalidate API-এর secret টোকেনটি এখানে বসাবেন
+    fetch(`/api/revalidate?tag=shop-content-${shopId}&secret=your_super_secret_token_here`, { method: 'GET' })
+      .catch(err => console.error("Cache clear error:", err));
+  };
+
   const categories = ["Hair Cuts", "Beard Styles", "Face & Skin", "Body & Spa", "The Shop", "Clients"];
   const [activeCategory, setActiveCategory] = useState(categories[0]);
 
@@ -205,6 +211,7 @@ export default function GalleryTab({ shopId, showStatus }) {
         const docRef = doc(db, 'shops', shopId, 'gallery', editId);
         await updateDoc(docRef, { title: formData.title.trim(), category: formData.category, priority: insertIndex, image: finalImageUrl || '', imgPublicId: finalPublicId || null });
         showStatus('success', 'Photo details updated successfully!');
+        triggerCacheClear();
       } else {
         const batch = writeBatch(db);
         const newDocRef = doc(galleryRef);
@@ -219,6 +226,7 @@ export default function GalleryTab({ shopId, showStatus }) {
         });
         await batch.commit();
         showStatus('success', 'Image successfully added to gallery!');
+        triggerCacheClear();
       }
       setIsModalOpen(false);
     } catch (e) {
@@ -248,6 +256,7 @@ export default function GalleryTab({ shopId, showStatus }) {
         }).catch(err => console.log("Silent image cleanup failed"));
       }
       showStatus('success', 'Image deleted successfully.'); 
+      triggerCacheClear();
     } catch (e) {
       showStatus('error', 'Failed to delete image.'); 
     } finally {
@@ -268,7 +277,8 @@ export default function GalleryTab({ shopId, showStatus }) {
     });
 
     if (hasChanges) {
-      try { await batch.commit(); showStatus('success', 'Gallery order updated!'); } 
+      try { await batch.commit(); showStatus('success', 'Gallery order updated!'); triggerCacheClear(); } 
+      
       catch (error) { showStatus('error', 'Failed to save new order.'); }
     }
   };

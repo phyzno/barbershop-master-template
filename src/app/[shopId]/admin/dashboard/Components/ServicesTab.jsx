@@ -15,6 +15,11 @@ export default function ServicesTab({ shopId, db, showStatus }) {
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const triggerCacheClear = () => {
+    fetch(`/api/revalidate?tag=shop-content-${shopId}&secret=your_super_secret_token_here`, { method: 'GET' })
+      .catch(err => console.error("Cache clear error:", err));
+  };
+
   // Category List
   const categories = ["Hair", "Beard", "Face", "Body", "Packages"];
   
@@ -278,6 +283,7 @@ export default function ServicesTab({ shopId, db, showStatus }) {
           imgPublicId: finalPublicId || null
         });
         showStatus('success', 'Service updated successfully!');
+        triggerCacheClear();
       } else {
         const batch = writeBatch(db);
         const newDocRef = doc(servicesRef); 
@@ -304,6 +310,7 @@ export default function ServicesTab({ shopId, db, showStatus }) {
 
         await batch.commit();
         showStatus('success', 'Service successfully added!');
+        triggerCacheClear();
       }
 
       setIsModalOpen(false);
@@ -338,6 +345,7 @@ export default function ServicesTab({ shopId, db, showStatus }) {
       }
       
       showStatus('success', 'Service deleted successfully.');
+      triggerCacheClear();
     } catch (e) {
       showStatus('error', 'Failed to delete service.');
     } finally {
@@ -369,6 +377,7 @@ export default function ServicesTab({ shopId, db, showStatus }) {
       try {
         await batch.commit();
         showStatus('success', 'Order updated successfully!');
+        triggerCacheClear();
       } catch (error) {
         showStatus('error', 'Failed to save new order.');
       }

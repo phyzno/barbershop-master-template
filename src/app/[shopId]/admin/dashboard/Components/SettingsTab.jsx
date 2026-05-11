@@ -27,6 +27,11 @@ export default function SettingsTab({ shopId, showStatus }) {
 
   const [uploadingIconIdx, setUploadingIconIdx] = useState(null);
 
+  const triggerSettingsCacheClear = () => {
+    fetch(`/api/revalidate?tag=shop-settings-${shopId}&secret=your_super_secret_token_here`, { method: 'GET' })
+      .catch(err => console.error("Settings cache clear error:", err));
+  };
+
   // Flat state to ensure all child components work perfectly without breaking
   const [settings, setSettings] = useState({
     phones: [], emails: [], address: '', mapLink: '', currencySymbol: '', establishedYear: '', experienceMode: 'manual', yearsOfExperience: '', averageRating: '', instagram: '', otherSocials: [], operatingHours: []
@@ -122,6 +127,7 @@ export default function SettingsTab({ shopId, showStatus }) {
 
       await setDoc(settingsRef, payload, { merge: true });
       showStatus('success', successMsg); 
+      triggerSettingsCacheClear();
       setEditMode(prev => ({ ...prev, [section]: false }));
     } catch (e) { 
       console.error(e);

@@ -15,6 +15,12 @@ export default function ReviewsTab({ shopId, db, showStatus }) {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const triggerCacheClear = () => {
+    // আপনার revalidate API-এর secret টোকেনটি এখানে বসাবেন
+    fetch(`/api/revalidate?tag=shop-content-${shopId}&secret=your_super_secret_token_here`, { method: 'GET' })
+      .catch(err => console.error("Cache clear error:", err));
+  };
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [editId, setEditId] = useState(null);
@@ -196,6 +202,7 @@ export default function ReviewsTab({ shopId, db, showStatus }) {
           imgPublicId: finalPublicId || null
         });
         showStatus('success', 'Review updated successfully!');
+        triggerCacheClear();
       } else {
         const batch = writeBatch(db);
         const newDocRef = doc(reviewsRef);
@@ -221,6 +228,7 @@ export default function ReviewsTab({ shopId, db, showStatus }) {
 
         await batch.commit();
         showStatus('success', 'Review added successfully!');
+        triggerCacheClear();
       }
 
       setIsModalOpen(false);
@@ -255,6 +263,7 @@ export default function ReviewsTab({ shopId, db, showStatus }) {
       }
 
       showStatus('success', 'Review deleted successfully.');
+      triggerCacheClear();
     } catch (e) {
       showStatus('error', 'Failed to delete review.');
     } finally {
@@ -275,7 +284,7 @@ export default function ReviewsTab({ shopId, db, showStatus }) {
     });
 
     if (hasChanges) {
-      try { await batch.commit(); showStatus('success', 'Review order updated!'); } 
+      try { await batch.commit(); showStatus('success', 'Review order updated!'); triggerCacheClear(); } 
       catch (error) { showStatus('error', 'Failed to save new order.'); }
     }
   };

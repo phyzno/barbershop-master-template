@@ -1,6 +1,7 @@
 import { adminDb } from '@/lib/firebase-admin';
 import { WidgetMap } from '@/lib/componentRegistry';
 import MagicScrollInterceptor from '@/app/[shopId]/components/core/MagicScrollInterceptor';
+import { unstable_cache } from 'next/cache';
 
 // ============================================================================
 // ১.৫. FIRESTORE DATA SERIALIZER (The Fix for Next.js Error)
@@ -14,6 +15,47 @@ const serializeFirestoreData = (data) => {
     }
     return value;
   }));
+};
+
+const getCachedShopBase = async (shopId) => {
+  return unstable_cache(
+    async () => {
+      const shopDoc = await adminDb.collection('shops').doc(shopId).get();
+      if (!shopDoc.exists) return null;
+      return serializeFirestoreData({ id: shopDoc.id, ...shopDoc.data() });
+    },
+    [`shop-base-${shopId}`],
+    { tags: [`shop-settings-${shopId}`], revalidate: 86400 }
+  )();
+};
+
+const getCachedSubCollections = async (shopId) => {
+  return unstable_cache(
+    async () => {
+      const fetchSub = async (colName) => {
+        const snap = await adminDb.collection('shops').doc(shopId).collection(colName).orderBy('serialIndex').get();
+        return snap.docs.map(doc => serializeFirestoreData({ id: doc.id, ...doc.data() }));
+      };
+      const [services, gallery, team, pricing, reviews] = await Promise.all([
+        fetchSub('services'), fetchSub('gallery'), fetchSub('team'), fetchSub('pricing'), fetchSub('reviews')
+      ]);
+      return { services, gallery, team, pricing, reviews };
+    },
+    [`shop-content-${shopId}`],
+    { tags: [`shop-content-${shopId}`], revalidate: 86400 }
+  )();
+};
+
+const getCachedTheme = async (shopId) => {
+  return unstable_cache(
+    async () => {
+      const themeDoc = await adminDb.collection('shops').doc(shopId).collection('theme').doc('frontend').get();
+      if (!themeDoc.exists) return null;
+      return serializeFirestoreData(themeDoc.data());
+    },
+    [`shop-theme-${shopId}`],
+    { tags: [`shop-theme-${shopId}`], revalidate: 86400 }
+  )();
 };
 
 // ============================================================================
@@ -82,41 +124,30 @@ export default async function ShopFrontend({ params }) {
     );
   }
 
-  // Serializing base data
-  const shopBaseData = serializeFirestoreData({ id: shopDoc.id, ...shopDoc.data() });
+  // ১. শপের বেস ডেটা ফেচ
+  const shopBaseData = await getCachedShopBase(shopId);
+  if (!shopBaseData) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-100">
+         <h1 className="text-3xl font-black text-gray-800 uppercase tracking-widest">404 | Shop Not Found</h1>
+      </div>
+    );
+  }
 
-  const fetchSubCollection = async (collectionName) => {
-    const snap = await adminDb.collection('shops').doc(shopId).collection(collectionName).orderBy('serialIndex').get();
-    // Serializing subcollection data
-    return snap.docs.map(doc => serializeFirestoreData({ id: doc.id, ...doc.data() }));
-  };
-
-  const [services, gallery, team, pricing, reviews] = await Promise.all([
-    fetchSubCollection('services'),
-    fetchSubCollection('gallery'),
-    fetchSubCollection('team'),
-    fetchSubCollection('pricing'),
-    fetchSubCollection('reviews')
-  ]);
-
+  // ২. সাব-কালেকশন ডেটা ফেচ
+  const subCollections = await getCachedSubCollections(shopId);
+  
   const shopData = {
     ...shopBaseData,
-    services,
-    gallery,
-    team,
-    pricing,
-    reviews
+    ...subCollections
   };
 
-  const themeDoc = await adminDb.collection('shops').doc(shopId).collection('theme').doc('frontend').get();
+  // ৩. থিম ডেটা ফেচ
+  const themeData = await getCachedTheme(shopId);
   let pageSections = [];
 
-  if (themeDoc.exists && (themeDoc.data().sections || themeDoc.data().pages)) {
-    const data = themeDoc.data();
-    
-    // Backward compatibility: পুরনো ডাটাবেস স্ট্রাকচার সাপোর্ট করার জন্য
-    const pages = data.pages || { home: { name: "Home", sections: data.sections || [] } };
-    
+  if (themeData && (themeData.sections || themeData.pages)) {
+    const pages = themeData.pages || { home: { name: "Home", sections: themeData.sections || [] } };
     const currentPageData = pages[currentPageKey];
 
     // যদি ভিজিট করা পেজটি ডাটাবেসে না থাকে

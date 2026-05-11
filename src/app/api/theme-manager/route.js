@@ -1,18 +1,19 @@
 import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebase-admin';
+import { revalidateTag } from 'next/cache'; // <-- এটি যুক্ত করা হয়েছে
 
 // একটি ডিফল্ট থিম ব্লুপ্রিন্ট (যখন কোনো শপের নিজস্ব থিম থাকবে না)
 const defaultThemeBlueprint = [
-  { id: "sec_navbar", name: "Navbar", isActive: true, order: 1, code: "<!-- WIDGET: Navbar -->" },
-  { id: "sec_hero", name: "Hero Banner", isActive: true, order: 2, code: "<!-- WIDGET: Hero -->" },
-  { id: "sec_about", name: "About Us", isActive: true, order: 3, code: "<!-- WIDGET: About -->" },
-  { id: "sec_services", name: "Services", isActive: true, order: 4, code: "<!-- WIDGET: Service -->" },
-  { id: "sec_team", name: "Our Team", isActive: true, order: 5, code: "<!-- WIDGET: Team -->" },
-  { id: "sec_gallery", name: "Gallery", isActive: true, order: 6, code: "<!-- WIDGET: Gallery -->" },
-  { id: "sec_pricing", name: "Pricing", isActive: true, order: 7, code: "<!-- WIDGET: Pricing -->" },
-  { id: "sec_review", name: "Reviews", isActive: true, order: 8, code: "<!-- WIDGET: Review -->" },
-  { id: "sec_contact", name: "Contact", isActive: true, order: 9, code: "<!-- WIDGET: Contact -->" },
-  { id: "sec_footer", name: "Footer", isActive: true, order: 10, code: "<!-- WIDGET: Footer -->" }
+  { id: "sec_navbar", name: "Navbar", isActive: true, order: 1, code: "" },
+  { id: "sec_hero", name: "Hero Banner", isActive: true, order: 2, code: "" },
+  { id: "sec_about", name: "About Us", isActive: true, order: 3, code: "" },
+  { id: "sec_services", name: "Services", isActive: true, order: 4, code: "" },
+  { id: "sec_team", name: "Our Team", isActive: true, order: 5, code: "" },
+  { id: "sec_gallery", name: "Gallery", isActive: true, order: 6, code: "" },
+  { id: "sec_pricing", name: "Pricing", isActive: true, order: 7, code: "" },
+  { id: "sec_review", name: "Reviews", isActive: true, order: 8, code: "" },
+  { id: "sec_contact", name: "Contact", isActive: true, order: 9, code: "" },
+  { id: "sec_footer", name: "Footer", isActive: true, order: 10, code: "" }
 ];
 
 // GET: শপের থিম, লোগো এবং হিরো ডেটা ফেচ করা
@@ -48,7 +49,6 @@ export async function GET(request) {
     if (!themeDoc.exists) {
       return NextResponse.json({
         success: true,
-        // নতুন স্ট্রাকচার: ফ্ল্যাট sections-এর বদলে pages অবজেক্ট
         pages: {
           home: { name: "Home", sections: defaultThemeBlueprint }
         },
@@ -61,7 +61,6 @@ export async function GET(request) {
 
     const data = themeDoc.data();
     
-    // Backward compatibility: যদি পুরনো শপের ডাটাবেসে শুধু sections থাকে
     let pagesData = data.pages;
     if (!pagesData && data.sections) {
       pagesData = { 
@@ -69,28 +68,15 @@ export async function GET(request) {
       };
     }
 
-    // ========================================================
-    // ACTIONS BACKWARD COMPATIBILITY (Page Scoped)
-    // ========================================================
     let actionsData = data.actions || {};
-    // যদি সরাসরি সেকশন আইডি দিয়ে শুরু হয় (ওল্ড স্ট্রাকচার), তবে 'home' দিয়ে র‍্যাপ করুন
     const isOldActions = Object.keys(actionsData).some(key => key.startsWith('sec_'));
     if (isOldActions) {
-      actionsData = {
-        home: actionsData
-      };
+      actionsData = { home: actionsData };
     }
 
-    // ========================================================
-    // HERO DATA BACKWARD COMPATIBILITY (Page Scoped)
-    // ========================================================
-    // থিম ডকুমেন্ট থেকে পেজ-স্কোপড heroData নেওয়া
     let themeHeroData = data.heroData || {};
-    // যদি থিম ডকে কোনো heroData না থাকে, তবে গ্লোবাল শপ ডকুমেন্টের hero ডেটাকে 'home' এর ডিফল্ট হিসেবে ধরুন
     if (Object.keys(themeHeroData).length === 0) {
-      themeHeroData = {
-        home: heroData
-      };
+      themeHeroData = { home: heroData };
     }
 
     return NextResponse.json({
@@ -109,7 +95,6 @@ export async function GET(request) {
 // POST: শপের থিম ডেটা, লোগো এবং হিরো সেটিং আপডেট/সেভ করা
 export async function POST(request) {
   try {
-    // request.json() থেকে sections এর বদলে pages রিসিভ করছি
     const { shopId, pages, logoSettings, heroData, actions } = await request.json();
 
     if (!shopId || !pages) {
@@ -118,7 +103,7 @@ export async function POST(request) {
 
     const batch = adminDb.batch();
 
-    // ১. থিম সেকশন সেভ করা (এখানে এখন pages সেভ হবে)
+    // ১. থিম সেকশন সেভ করা
     const themeRef = adminDb.collection('shops').doc(shopId).collection('theme').doc('frontend');
     batch.set(themeRef, {
       pages: pages,
@@ -127,16 +112,14 @@ export async function POST(request) {
       updatedAt: new Date().toISOString()
     }, { mergeFields: ['pages', 'actions', 'heroData', 'updatedAt'] });
 
-    // ২. মেইন শপ ডকুমেন্টে লোগো এবং হিরো ডেটা পুশ করা (মার্জ পদ্ধতিতে)
+    // ২. মেইন শপ ডকুমেন্টে লোগো এবং হিরো ডেটা পুশ করা 
     const shopUpdates = {};
-    
     if (logoSettings) {
       shopUpdates.theme = {
         logoComponent: logoSettings.logoComponent || 'Logo',
         logoImage: logoSettings.logoImage || ''
       };
     }
-    
     if (heroData) {
       shopUpdates.hero = {
         title: heroData.title || '',
@@ -145,14 +128,20 @@ export async function POST(request) {
       };
     }
 
-    // যদি শপ আপডেটের কোনো ডেটা থাকে, তবে সেটি সেভ করো
     if (Object.keys(shopUpdates).length > 0) {
       const shopRef = adminDb.collection('shops').doc(shopId);
       batch.set(shopRef, shopUpdates, { merge: true });
     }
 
-    // সবকিছু একসাথে ডাটাবেসে পুশ করা
     await batch.commit();
+
+    // ==========================================================
+    // ৩. CACHE REVALIDATION (The Edge Speed Magic)
+    // ==========================================================
+    revalidateTag(`shop-theme-${shopId}`); // থিম আপডেটের জন্য ক্যাশ ক্লিয়ার
+    if (Object.keys(shopUpdates).length > 0) {
+      revalidateTag(`shop-settings-${shopId}`); // লোগো বা হিরো ডেটা আপডেটের জন্য
+    }
 
     return NextResponse.json({ success: true, message: 'Theme components and settings saved successfully' });
   } catch (error) {

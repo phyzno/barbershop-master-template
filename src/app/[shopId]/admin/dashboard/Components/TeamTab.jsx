@@ -26,6 +26,11 @@ const fileToBase64 = (file) => new Promise((resolve, reject) => {
 export default function TeamTab({ shopId, showStatus }) {
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  const triggerCacheClear = () => {
+    fetch(`/api/revalidate?tag=shop-content-${shopId}&secret=your_super_secret_token_here`, { method: 'GET' })
+      .catch(err => console.error("Cache clear error:", err));
+  };
   
   // Modal & Edit States
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -238,6 +243,7 @@ export default function TeamTab({ shopId, showStatus }) {
           }
         });
         showStatus('success', 'Member details updated successfully!');
+        triggerCacheClear();
       } else {
         // Add
         const batch = writeBatch(db);
@@ -267,6 +273,7 @@ export default function TeamTab({ shopId, showStatus }) {
 
         await batch.commit();
         showStatus('success', 'New artisan joined the crew!');
+        triggerCacheClear();
       }
 
       setIsModalOpen(false);
@@ -305,6 +312,7 @@ export default function TeamTab({ shopId, showStatus }) {
       }
 
       showStatus('success', 'Member removed successfully.');
+      triggerCacheClear();
     } catch (e) {
       showStatus('error', 'Failed to remove member.');
       console.error(e);
@@ -332,6 +340,7 @@ export default function TeamTab({ shopId, showStatus }) {
       try {
         await batch.commit();
         showStatus('success', 'Team order updated!');
+        triggerCacheClear();
       } catch (error) {
         showStatus('error', 'Failed to save new order.');
       }
