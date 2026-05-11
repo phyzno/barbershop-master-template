@@ -8,6 +8,7 @@ export const WidgetMap = {
   Footer: dynamic(() => import('@/app/[shopId]/components/core/Footer/Footer')),
   Logo: dynamic(() => import('@/app/[shopId]/components/core/Logo/Logo')),
   LogoV2: dynamic(() => import('@/app/[shopId]/components/core/Logo/LogoV2')),
+  logo3: dynamic(() => import('@/app/[shopId]/components/core/Logo/logo3')),
   
   Hero: dynamic(() => import('@/app/[shopId]/components/widgets/Hero/Hero')),
   HeroSuggarDaddy: dynamic(() => import('@/app/[shopId]/components/others/suggardaddy/HeroSuggarDaddy')),
