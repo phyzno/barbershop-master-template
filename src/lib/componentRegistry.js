@@ -28,6 +28,7 @@ export const WidgetMap = {
   HeroPattern: dynamic(() => import('@/app/[shopId]/components/others/Pattern/HeroPattern')),
   NavbarPattern: dynamic(() => import('@/app/[shopId]/components/others/Pattern/NavbarPattern')),
   LogoGents: dynamic(() => import('@/app/[shopId]/components/others/Gents & Rascals/LogoGents')),
+  HeroGents: dynamic(() => import('@/app/[shopId]/components/others/Gents & Rascals/HeroGents'))
 };
 
 export const WidgetSchema = {
