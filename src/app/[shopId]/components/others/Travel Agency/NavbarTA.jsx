@@ -20,6 +20,7 @@ export default function NavbarTA({ shopId, shopData, pageSlug }) {
     { name: 'Services', href: '#services' },
     { name: 'Packages', href: '#packages' },
     { name: 'WorkFlow', href: '#workflow' },
+    { name: 'FAQ', href: '#faq' },
   ];
 
   return (
@@ -31,7 +32,7 @@ export default function NavbarTA({ shopId, shopData, pageSlug }) {
       <div className="max-w-7xl mx-auto px-6 lg:px-8 flex justify-between items-center">
         
         {/* Logo */}
-        <div className="flex items-center gap-2 group cursor-pointer">
+        <a href="#" className="flex items-center gap-2 group cursor-pointer">
           <div className="w-10 h-10 bg-[#c5a059] rounded-lg flex items-center justify-center rotate-45 group-hover:rotate-0 transition-all duration-500 shadow-lg shadow-[#c5a059]/20">
             <span className="text-white font-bold text-xl -rotate-45 group-hover:rotate-0 transition-all duration-500">HT</span>
           </div>
@@ -40,7 +41,7 @@ export default function NavbarTA({ shopId, shopData, pageSlug }) {
           }`}>
             Hafeez<span className="text-[#c5a059]">Travels</span>
           </span>
-        </div>
+        </a>
 
         {/* Desktop Menu */}
         <div className="hidden md:flex items-center gap-10">

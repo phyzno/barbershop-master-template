@@ -64,10 +64,10 @@ export default function HeroTA({ shopId, shopData, pageSlug }) {
     const isCountryDisabled = service === '' || service === 'Hajj & Umrah';
 
     return (
-        <div className="relative w-full min-h-screen flex items-center justify-center bg-[#0f172a] overflow-hidden font-sans">
+        <div className="relative w-full min-h-screen flex items-center justify-center bg-[#0f172a] z-50 font-sans">
 
             {/* Premium Video Background */}
-            <div className="absolute inset-0 z-0">
+            <div className="absolute inset-0 z-0 overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-r from-[#0f172a]/80 via-[#0f172a]/40 to-[#0f172a]/30 z-10" />
                 <video
                     autoPlay
@@ -123,7 +123,7 @@ export default function HeroTA({ shopId, shopData, pageSlug }) {
                                     setIsCountryOpen(false);
                                 }}
                                 className={`w-full px-6 py-4 rounded-full flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-[#c5a059]/50 border border-transparent transition-colors font-medium
-                                    ${service === '' ? 'bg-white/5 text-gray-400' : 'bg-white/5 text-white hover:bg-white/10'}`}
+                                    ${service === '' ? 'bg-white/5 text-gray-400 cursor-pointer' : 'bg-white/5 text-white hover:bg-white/10 cursor-pointer'}`}
                             >
                                 <span className="truncate">{service || "Select Service"}</span>
                                 <svg className={`w-5 h-5 text-[#c5a059] transition-transform duration-300 ${isServiceOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -136,7 +136,7 @@ export default function HeroTA({ shopId, shopData, pageSlug }) {
                                 <div className={`absolute left-0 w-full bg-white/95 backdrop-blur-xl border border-gray-200 rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.1)] overflow-hidden z-50 animate-fade-in-up 
                                     ${dropdownDirection === 'up' ? 'bottom-full mb-2' : 'top-full mt-2'}`}
                                 >
-                                    <div className="py-2 max-h-60 overflow-y-auto custom-scrollbar">
+                                    <div className="py-2 max-h-70 overflow-y-auto custom-scrollbar">
                                         {servicesList.map((item) => (
                                             <div
                                                 key={item}
@@ -181,7 +181,7 @@ export default function HeroTA({ shopId, shopData, pageSlug }) {
                                 <div className={`absolute left-0 w-full bg-white/95 backdrop-blur-xl border border-gray-200 rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.1)] overflow-hidden z-50 animate-fade-in-up 
                                     ${dropdownDirection === 'up' ? 'bottom-full mb-2' : 'top-full mt-2'}`}
                                 >
-                                    <div className="py-2 max-h-60 overflow-y-auto custom-scrollbar">
+                                    <div className="py-2 max-h-70 overflow-y-auto custom-scrollbar">
                                         {countriesList.map((item) => (
                                             <div
                                                 key={item}

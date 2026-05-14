@@ -116,14 +116,14 @@ export default function FooterTA({ shopId, shopData, pageSlug }) {
 
           {/* Column 4: Logo & Vision & Socials */}
           <div>
-            <div className="flex items-center gap-2 group cursor-pointer mb-6">
+            <a href='#' className="flex items-center gap-2 group cursor-pointer mb-6">
               <div className="w-10 h-10 bg-[#c5a059] rounded-lg flex items-center justify-center rotate-45 group-hover:rotate-0 transition-all duration-500 shadow-lg shadow-[#c5a059]/20">
                 <span className="text-[#0f172a] font-bold text-xl -rotate-45 group-hover:rotate-0 transition-all duration-500">HT</span>
               </div>
               <span className="text-2xl font-bold tracking-tight">
                 Hafeez<span className="text-[#c5a059]">Travels</span>
               </span>
-            </div>
+            </a>
             <p className="text-gray-400 text-sm leading-relaxed font-medium mb-6">
               আপনার নিরাপদ এবং নির্ভরযোগ্য ট্রাভেল পার্টনার। আমরা হজ, ওমরাহ এবং গ্লোবাল ম্যানপাওয়ার সলিউশনে শ্রেষ্ঠত্ব নিশ্চিত করি।
             </p>
