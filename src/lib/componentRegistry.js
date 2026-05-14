@@ -1,3 +1,4 @@
+import PackageTA from '@/app/[shopId]/components/others/Travel Agency/PackageTA';
 import dynamic from 'next/dynamic';
 
 // ============================================================================
@@ -28,7 +29,16 @@ export const WidgetMap = {
   HeroPattern: dynamic(() => import('@/app/[shopId]/components/others/Pattern/HeroPattern')),
   NavbarPattern: dynamic(() => import('@/app/[shopId]/components/others/Pattern/NavbarPattern')),
   LogoGents: dynamic(() => import('@/app/[shopId]/components/others/Gents & Rascals/LogoGents')),
-  HeroGents: dynamic(() => import('@/app/[shopId]/components/others/Gents & Rascals/HeroGents'))
+  HeroGents: dynamic(() => import('@/app/[shopId]/components/others/Gents & Rascals/HeroGents')),
+  HeroTA: dynamic(() => import('@/app/[shopId]/components/others/Travel Agency/HeroTA')),
+  ServiceTA: dynamic(() => import('@/app/[shopId]/components/others/Travel Agency/ServiceTA')),
+  NavbarTA: dynamic(() => import('@/app/[shopId]/components/others/Travel Agency/NavbarTA')),
+  PackageTA: dynamic(() => import('@/app/[shopId]/components/others/Travel Agency/PackageTA')),
+  ProcessTimelineTA: dynamic(() => import('@/app/[shopId]/components/others/Travel Agency/ProcessTimelineTA')),
+  FaqTA: dynamic(() => import('@/app/[shopId]/components/others/Travel Agency/FaqTA')),
+  ContactTA: dynamic(() => import('@/app/[shopId]/components/others/Travel Agency/ContactTA')),
+  FooterTA: dynamic(() => import('@/app/[shopId]/components/others/Travel Agency/FooterTA')),
+  AboutTA: dynamic(() => import('@/app/[shopId]/components/others/Travel Agency/AboutTA')),
 };
 
 export const WidgetSchema = {
